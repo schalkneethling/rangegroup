@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "calavera": {
+      "command": "pnpm",
+      "args": [
+        "dlx",
+        "--package",
+        "create-project-calavera@7.0.0",
+        "create-project-calavera-mcp"
+      ]
+    }
+  }
+}
