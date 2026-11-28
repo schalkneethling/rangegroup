@@ -27,6 +27,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Claude Code settings that belong to one contributor
+.claude/settings.local.json
 # calavera:stryker:start
 .stryker-tmp/
 reports/mutation/
