@@ -10,4 +10,10 @@ reviews:
     - "!.agents/skills/**"
     - "!.agents/agents/claude-code/**"
     - "!.calavera/packages/**"
+    # Calavera generates these files and overwrites them on the next apply,
+    # so findings in them belong upstream too.
+    - "!scripts/repository-controls.mjs"
+    - "!scripts/lint-html.mjs"
+    - "!docs/repository-controls.md"
+    - "!.github/repository-controls.json"
     - "!pnpm-lock.yaml"
