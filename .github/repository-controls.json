@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "repository": "schalkneethling/rangegroup",
+  "defaultBranch": "main",
+  "repositorySettings": {
+    "wiki": false,
+    "projects": false,
+    "mergeMethods": ["squash"],
+    "autoMerge": true,
+    "deleteBranchOnMerge": true,
+    "updateBranch": true
+  },
+  "workflowPermissions": {
+    "defaultWorkflowPermissions": "read",
+    "canApprovePullRequestReviews": false
+  },
+  "security": {
+    "dependabotAlerts": true,
+    "dependabotSecurityUpdates": true,
+    "codeqlDefaultSetup": {
+      "state": "configured",
+      "languages": ["actions", "javascript-typescript"],
+      "querySuite": "extended",
+      "threatModel": "remote",
+      "runnerType": "standard",
+      "runnerLabel": null
+    }
+  },
+  "mainRuleset": {
+    "name": "protect-default-branch",
+    "codeScanning": null,
+    "requiredChecks": [],
+    "allowedMergeMethods": ["squash"]
+  },
+  "releaseEnvironment": null,
+  "manualControls": {
+    "dependabotMalwareAlerts": true,
+    "disableEnvironmentAdminBypass": false
+  }
+}
