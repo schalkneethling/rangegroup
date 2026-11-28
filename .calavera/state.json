@@ -58,7 +58,7 @@
     },
     {
       "path": ".github/repository-controls.json",
-      "hash": "7fb6fb8"
+      "hash": "c0006bc"
     },
     {
       "path": ".github/dependabot.yml",
@@ -70,7 +70,7 @@
     },
     {
       "path": "docs/repository-controls.md",
-      "hash": "4cebe2c"
+      "hash": "40f208e"
     }
   ],
   "aiArtifacts": [
@@ -198,11 +198,16 @@
   "gitignoreBlocks": [
     {
       "integration": "stryker",
-      "lines": [".stryker-tmp/", "reports/mutation/"]
+      "lines": [
+        ".stryker-tmp/",
+        "reports/mutation/"
+      ]
     },
     {
       "integration": "artifact-cache",
-      "lines": [".calavera/cache/"]
+      "lines": [
+        ".calavera/cache/"
+      ]
     }
   ],
   "qualityScript": "vp check && vp test --passWithNoTests && pnpm lint:styles && pnpm lint:html && pnpm knip"
