@@ -3,5 +3,6 @@
   "testRunner": "vitest",
   "plugins": ["@stryker-mutator/vitest-runner"],
   "tsconfigFile": "stryker-skips-tsconfig-preprocessing.json",
-  "reporters": ["clear-text", "html"]
+  "reporters": ["clear-text", "html"],
+  "ignorePatterns": ["/.claude"]
 }

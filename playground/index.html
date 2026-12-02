@@ -3,12 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>rangegroup polyfill</title>
+    <title>rangegroup polyfill playground</title>
+    <script type="module" src="../src/auto.ts"></script>
   </head>
   <body>
     <main>
-      <h1>rangegroup polyfill</h1>
-      <p>The playground for the polyfill arrives with the package skeleton.</p>
+      <h1>rangegroup polyfill playground</h1>
+      <p>
+        The polyfill has no behaviour yet, so this page shows the fallback: the browser treats
+        <code>&lt;rangegroup&gt;</code> as an unknown element and draws its two inputs as separate
+        sliders. Nothing gives those inputs the group's range of 0 to 1000 yet, so each keeps the
+        default range of 0 to 100 and both start at 100.
+      </p>
+      <fieldset>
+        <legend>Price range</legend>
+        <rangegroup min="0" max="1000" stepbetween="50">
+          <label>Minimum price <input type="range" name="price-min" value="250" /></label>
+          <label>Maximum price <input type="range" name="price-max" value="750" /></label>
+        </rangegroup>
+      </fieldset>
     </main>
   </body>
 </html>

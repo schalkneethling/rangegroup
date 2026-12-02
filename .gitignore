@@ -28,12 +28,16 @@ dist-ssr
 .env.*
 !.env.example
 
-# Claude Code settings that belong to one contributor
-.claude/settings.local.json
-# calavera:stryker:start
+# Stryker output
 .stryker-tmp/
 reports/mutation/
-# calavera:stryker:end
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Claude Code settings that belong to one contributor
+.claude/settings.local.json
 # calavera:artifact-cache:start
 .calavera/cache/
 # calavera:artifact-cache:end

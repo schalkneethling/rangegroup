@@ -1,0 +1,3 @@
+# Stryker writes its HTML report to reports/mutation/. The report is generated, so html-validate
+# skips it. This file is the project's own: the root .htmlvalidateignore is managed by Calavera.
+mutation/
