@@ -25,11 +25,19 @@ Feature: Installing and loading the package
       Then it returns a function
 
     @manual:docs/behaviour/records/package-install.md
-    Scenario: Importing install from the packed tarball
+    Scenario: Importing install from the packed tarball in Node
       Given the tarball that "pnpm pack" writes is installed into an empty project
       When a module imports install from "@schalkneethling/rangegroup-polyfill"
       Then the type of install is "function"
       And the package's type declarations resolve for both entry points
+
+    @manual:docs/behaviour/records/package-install.md
+    Scenario: Importing install from the packed tarball in a page
+      Given the tarball that "pnpm pack" writes is installed into an empty project
+      And a page in that project maps the package's two entry points in an import map
+      When the page imports install from "@schalkneethling/rangegroup-polyfill" in Chromium, Firefox or WebKit
+      Then the type of install is "function"
+      And importing the "auto" entry point resolves
 
   Rule: Without the polyfill's behaviour, the browser shows the fallback
 
