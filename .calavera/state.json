@@ -6,7 +6,6 @@
     "knip",
     "html-validate",
     "github-repository-controls",
-    "stryker",
     "stylelint",
     "stylelint-standard",
     "stylelint-order",
@@ -42,7 +41,7 @@
     },
     {
       "path": ".htmlvalidateignore",
-      "hash": "92d2115"
+      "hash": "dd461d9"
     },
     {
       "path": "scripts/lint-html.mjs",
@@ -62,7 +61,7 @@
     },
     {
       "path": ".github/dependabot.yml",
-      "hash": "233b886"
+      "hash": "73591e2"
     },
     {
       "path": "scripts/repository-controls.mjs",
@@ -197,18 +196,11 @@
   ],
   "gitignoreBlocks": [
     {
-      "integration": "stryker",
-      "lines": [
-        ".stryker-tmp/",
-        "reports/mutation/"
-      ]
-    },
-    {
       "integration": "artifact-cache",
       "lines": [
         ".calavera/cache/"
       ]
     }
   ],
-  "qualityScript": "vp check && vp test --passWithNoTests && pnpm lint:styles && pnpm lint:html && pnpm knip"
+  "qualityScript": null
 }

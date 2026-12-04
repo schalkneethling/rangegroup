@@ -8,10 +8,6 @@ updates:
       default-days: 7
       include:
         - "*"
-    groups:
-      stryker:
-        patterns:
-          - "@stryker-mutator/*"
   - package-ecosystem: github-actions
     directory: /
     schedule:

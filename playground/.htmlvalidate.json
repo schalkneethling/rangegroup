@@ -1,6 +1,8 @@
 {
+  "elements": ["html5", "./rangegroup.elements.json"],
   "rules": {
     "doctype-style": ["error", { "style": "lowercase" }],
-    "void-style": ["error", { "style": "selfclosing" }]
+    "void-style": ["error", { "style": "selfclosing" }],
+    "require-sri": ["error", { "target": "crossorigin" }]
   }
 }

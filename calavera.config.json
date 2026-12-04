@@ -8,7 +8,6 @@
     "knip",
     "html-validate",
     "github-repository-controls",
-    "stryker",
     "stylelint",
     "stylelint-standard",
     "stylelint-order",
@@ -19,7 +18,7 @@
   "scripts": {
     "lint": true,
     "lint:fix": true,
-    "quality": true
+    "quality": false
   },
   "ai": [
     {

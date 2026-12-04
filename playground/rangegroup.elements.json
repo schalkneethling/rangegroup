@@ -1,0 +1,10 @@
+{
+  "rangegroup": {
+    "flow": true,
+    "permittedContent": ["@flow", "legend?"],
+    "permittedOrder": ["legend", "@flow"],
+    "attributes": {
+      "disabled": { "boolean": true }
+    }
+  }
+}
