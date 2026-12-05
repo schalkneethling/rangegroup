@@ -57,7 +57,7 @@
     },
     {
       "path": ".github/repository-controls.json",
-      "hash": "c0006bc"
+      "hash": "7fb6fb8"
     },
     {
       "path": ".github/dependabot.yml",
@@ -65,11 +65,11 @@
     },
     {
       "path": "scripts/repository-controls.mjs",
-      "hash": "9104e21"
+      "hash": "14cf582"
     },
     {
       "path": "docs/repository-controls.md",
-      "hash": "40f208e"
+      "hash": "4cebe2c"
     }
   ],
   "aiArtifacts": [

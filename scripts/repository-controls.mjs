@@ -2,7 +2,7 @@
 /* eslint-disable no-console */
 
 import { execFileSync } from "node:child_process";
-import { lstatSync, readFileSync } from "node:fs";
+import { closeSync, constants, fstatSync, openSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -32,10 +32,28 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const configPath = fileURLToPath(new URL("../.github/repository-controls.json", import.meta.url));
 
 export function readBoundedJson(path, limit = CONFIG_LIMIT) {
-  const before = lstatSync(path);
-  if (!before.isFile()) throw new Error(`${path} must be a regular file.`);
-  if (before.size > limit) throw new Error(`${path} exceeds the ${limit}-byte safety limit.`);
-  const contents = readFileSync(path);
+  // Open the path once, then check and read that open file, so the path cannot be swapped for a
+  // symlink or another file between the check and the read. O_NOFOLLOW refuses a symlink, and
+  // O_NONBLOCK keeps a named pipe from waiting for a writer before it is refused. Windows defines
+  // neither flag, so there the open follows a symlink and the checks apply to its target.
+  let fd;
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch (error) {
+    if (error?.code === "ELOOP") {
+      throw new Error(`${path} must be a regular file.`, { cause: error });
+    }
+    throw error;
+  }
+  let contents;
+  try {
+    const before = fstatSync(fd);
+    if (!before.isFile()) throw new Error(`${path} must be a regular file.`);
+    if (before.size > limit) throw new Error(`${path} exceeds the ${limit}-byte safety limit.`);
+    contents = readFileSync(fd);
+  } finally {
+    closeSync(fd);
+  }
   if (contents.byteLength > limit) {
     throw new Error(`${path} exceeded the ${limit}-byte safety limit while being read.`);
   }
@@ -217,6 +235,13 @@ function run(command, args, options = {}) {
   }
 }
 
+// Compares strings by UTF-16 code unit, which for strings is the order the default sort uses. The
+// desired and current states are compared as sorted lists, so the order must not depend on the
+// locale, which a localeCompare would.
+function compareCodeUnits(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function desiredState(config, reviewerIds = []) {
   const mergeMethods = new Set(config.repositorySettings.mergeMethods);
   const codeqlDefaultSetup = config.security.codeqlDefaultSetup ?? {};
@@ -249,11 +274,11 @@ export function desiredState(config, reviewerIds = []) {
       noBypassActors: true,
       codeScanning: config.mainRuleset.codeScanning ?? null,
       targetDefaultBranch: true,
-      requiredChecks: [...config.mainRuleset.requiredChecks].sort(),
+      requiredChecks: [...config.mainRuleset.requiredChecks].sort(compareCodeUnits),
       strictStatusChecks: config.mainRuleset.requiredChecks.length > 0,
       allowBranchCreationWithoutChecks: false,
       requirePullRequest: true,
-      allowedMergeMethods: [...config.mainRuleset.allowedMergeMethods].sort(),
+      allowedMergeMethods: [...config.mainRuleset.allowedMergeMethods].sort(compareCodeUnits),
       dismissStaleReviews: false,
       requireCodeOwnerReview: false,
       requireLastPushApproval: false,
@@ -265,7 +290,7 @@ export function desiredState(config, reviewerIds = []) {
     releaseEnvironment: config.releaseEnvironment
       ? {
           ...config.releaseEnvironment,
-          branches: [...config.releaseEnvironment.branches].sort(),
+          branches: [...config.releaseEnvironment.branches].sort(compareCodeUnits),
           reviewers: [...reviewerIds]
             .sort((left, right) => left - right)
             .map((id) => ({ type: "User", id })),
@@ -383,7 +408,7 @@ export function normalizeCodeqlDefaultSetup(setup) {
   }
   return {
     state: setup.state,
-    languages: [...languages].sort(),
+    languages: [...languages].sort(compareCodeUnits),
     querySuite: setup.query_suite ?? "default",
     threatModel: setup.threat_model ?? "remote",
     runnerType: setup.runner_type ?? "standard",
@@ -424,11 +449,11 @@ export function normalizeMainRuleset(ruleset, manageCodeScanning = true) {
           ruleset.conditions.ref_name.exclude.length === 0)),
     requiredChecks: (checkParameters.required_status_checks ?? [])
       .map((check) => check.context)
-      .sort(),
+      .sort(compareCodeUnits),
     strictStatusChecks: Boolean(checkParameters.strict_required_status_checks_policy),
     allowBranchCreationWithoutChecks: Boolean(checkParameters.do_not_enforce_on_create),
     requirePullRequest: Boolean(pullRequest),
-    allowedMergeMethods: [...(pullParameters.allowed_merge_methods ?? [])].sort(),
+    allowedMergeMethods: [...(pullParameters.allowed_merge_methods ?? [])].sort(compareCodeUnits),
     dismissStaleReviews: Boolean(pullParameters.dismiss_stale_reviews_on_push),
     requireCodeOwnerReview: Boolean(pullParameters.require_code_owner_review),
     requireLastPushApproval: Boolean(pullParameters.require_last_push_approval),
@@ -527,7 +552,7 @@ export function normalizeReleaseEnvironment(environment, policies, variables) {
     reviewers: (reviewRule?.reviewers ?? [])
       .map(({ type, reviewer }) => ({ type, id: reviewer.id }))
       .sort((left, right) => left.id - right.id),
-    branches: policies.map((policy) => policy.name).sort(),
+    branches: policies.map((policy) => policy.name).sort(compareCodeUnits),
     customBranchesOnly: Boolean(
       environment.deployment_branch_policy?.custom_branch_policies &&
       !environment.deployment_branch_policy.protected_branches,
@@ -935,10 +960,14 @@ function failureRemedy(change, error) {
 
 function printApplySummary(outcomes, desired, log) {
   log("Repository-control apply summary:");
-  for (const [heading, status, describe] of [
-    ["Applied", "applied", () => ""],
-    ["Failed", "failed", ({ error }) => `: ${redactTokens(error?.message ?? error)}`],
-    ["Not attempted", "not-attempted", ({ reason }) => `: ${reason}`],
+  for (const { heading, status, describe } of [
+    { heading: "Applied", status: "applied", describe: () => "" },
+    {
+      heading: "Failed",
+      status: "failed",
+      describe: ({ error }) => `: ${redactTokens(error?.message ?? error)}`,
+    },
+    { heading: "Not attempted", status: "not-attempted", describe: ({ reason }) => `: ${reason}` },
   ]) {
     log(`${heading}:`);
     const matching = outcomes.filter((outcome) => outcome.status === status);
@@ -987,7 +1016,7 @@ export async function runRepositoryControls(options = {}) {
         ...desired.security.codeqlDefaultSetup.languages,
         ...current.state.security.codeqlDefaultSetup.languages,
       ]),
-    ].sort();
+    ].sort(compareCodeUnits);
   }
   const changes = planRepositoryControlChanges(current.state, desired);
   printChanges(changes, log);
