@@ -77,8 +77,7 @@
       "dependabotEcosystems": ["npm", "github-actions"],
       "codeqlLanguages": ["actions", "javascript-typescript"],
       "codeqlQuerySuite": "extended",
-      "releaseEnvironment": null,
-      "requireCodeqlResults": false
+      "releaseEnvironment": null
     }
   }
 }

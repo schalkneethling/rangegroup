@@ -18,9 +18,11 @@ For intentional unattended administration, add `--yes` to the apply command.
 
 ## CodeQL merge protection
 
-The generated policy uses the extended query suite and does not manage the code scanning rule, because the recipe sets `requireCodeqlResults` to false. Calavera neither creates, changes, nor removes that rule. A code scanning rule that already exists in the ruleset stays and keeps requiring CodeQL results; to stop requiring them, delete it in **Settings → Rules**. To have Calavera require CodeQL results, set `requireCodeqlResults` to true in the recipe and re-apply it.
+The generated policy uses the extended query suite and requires CodeQL results, blocking errors and warnings plus medium-or-higher security alerts. Edit `mainRuleset.codeScanning` in the committed policy to choose thresholds; set it to null to leave scanning rules unmanaged (existing remote rules are retained). Older policies without this field leave scanning rules unmanaged. Re-applying the Calavera recipe regenerates the policy.
 
 Checks verify active branch enforcement, default-branch scope without exclusions, and an explicitly empty bypass list. Applying repairs these shared protections and preserves unrelated rules and other scanners. Review the plan before applying.
+
+GitHub must support code-scanning merge protection for the repository. A required scan must have results for both the commit and target reference. See [GitHub rules documentation](https://docs.github.com/en/rest/repos/rules).
 
 ## Required status checks
 
@@ -35,6 +37,8 @@ GitHub rejects a default setup language that it does not detect in the repositor
 ## Partial apply
 
 Apply runs the default-branch ruleset first, CodeQL default setup last, and every other change in between. A failed change does not stop the others; a change runs only after the changes it requires (Dependabot security updates require Dependabot alerts). A blocked CodeQL language skips CodeQL default setup and nothing else. An apply that does not fully succeed ends with a summary of the changes applied, failed (with the error), and not attempted, with what to do about each, and exits with a non-zero code.
+
+If CodeQL default setup does not apply, the ruleset still requires CodeQL results, so it blocks merges until CodeQL default setup is configured and reports results. Set `mainRuleset.codeScanning` to null so that Calavera no longer manages the rule. A rule that already exists stays and keeps blocking merges; delete it in **Settings → Rules** to stop requiring CodeQL results.
 
 ## Manual controls
 

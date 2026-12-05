@@ -28,7 +28,10 @@
   },
   "mainRuleset": {
     "name": "protect-default-branch",
-    "codeScanning": null,
+    "codeScanning": {
+      "alertsThreshold": "errors_and_warnings",
+      "securityAlertsThreshold": "medium_or_higher"
+    },
     "requiredChecks": [],
     "allowedMergeMethods": ["squash"]
   },
