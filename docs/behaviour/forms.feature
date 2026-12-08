@@ -68,7 +68,7 @@ Feature: Forms
 
       Given a form holds a group named "price-range" from 0 to 1000 with two inputs
       Then form.elements has no entry named "price-range"
-      And group.form is null
+      And group.form is undefined
       And a selector for the name attribute finds the group
 
     @prototype-only @untested

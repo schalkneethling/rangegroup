@@ -5,8 +5,9 @@ Feature: What the polyfill does to a page
   how it takes all of that back. The proposal describes none of this, because a
   browser's own element needs no installation. Five of the six scenarios here
   carry the status tag for behaviour of the polyfill alone, and the sixth, about
-  an input that leaves a group, carries the tag for behaviour that no source
-  defines. The package's entry points and its fallback in a browser that does
+  an input that leaves a group, carries the tag for behaviour that comes from
+  Chromium's prototype, because its expected value is the one Chromium's test
+  finds. The package's entry points and its fallback in a browser that does
   not know the element are in the package file. "Enhancing" a group means that
   the polyfill starts to hold that group's inputs to the group's rules and to
   draw its track.
@@ -106,7 +107,7 @@ Feature: What the polyfill does to a page
       And the first input reads 1000
       And the second input reads 100
 
-    @undefined-upstream @untested
+    @prototype-only @untested
     Scenario: An input that leaves the group gets its own range back, and the browser then clamps its value
       Chromium re-checks an input that leaves a group against its own range, in a
       task of its own. Its test takes an input at 750 out of a group of 0 to

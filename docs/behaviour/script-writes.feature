@@ -22,8 +22,10 @@ Feature: Script writes
       and holds the next key press to the rules. After the write the first thumb
       reads 900 while the second sits at 750, so the first thumb's range is 0 to
       700 and the key's request of 890 lands on 700, which puts the pair back in
-      order. The second thumb's range is now 950 to 1000, and the constraints file
-      says what each key does on it.
+      order. Before that key press, while the pair still reads 900 and 750, the
+      second thumb's range is 950 to 1000, and constraints.feature says what each
+      key does from that state. After the key press the pair reads 700 and 750,
+      and the second thumb's range is 750 to 1000.
       Sources:
         Explainer, the open question: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L964
         Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-pseudo-dynamics.tentative.html#177
