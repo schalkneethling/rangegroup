@@ -51,11 +51,15 @@ The file suffix decides which screen reader runs a test. `playwright.screen-read
 
 ### What is covered
 
-| Screen reader | Covered in continuous integration | Ran on a developer machine |
-| ------------- | --------------------------------- | -------------------------- |
-| VoiceOver     | To be confirmed by the first run  | No                         |
-| NVDA          | To be confirmed by the first run  | No                         |
-| Orca          | To be confirmed by the first run  | No                         |
+| Screen reader | Covered in continuous integration                                  | Ran on a developer machine |
+| ------------- | ------------------------------------------------------------------ | -------------------------- |
+| VoiceOver     | Yes, on macOS 26 with Playwright WebKit                            | No                         |
+| NVDA          | Yes, on Windows Server 2025 with Playwright Chromium               | No                         |
+| Orca          | Yes, on Ubuntu 26.04 with Playwright Firefox, through a workaround | No                         |
+
+`docs/behaviour/records/screen-reader-harness.md` quotes what each screen reader said in those runs. Nobody has run a screen reader test on a developer machine yet, so the local commands below come from Guidepup's documentation and source and are untested here.
+
+The Orca test does not use Guidepup's `orca.navigateToWebContent()`, which throws in `@guidepup/playwright` 0.21.0 with `@guidepup/guidepup` 0.40.0 or later. `e2e/orca-web-content.ts` does the same job and says when to remove it.
 
 The three workflows are advisory. They are not required checks, because screen reader automation fails for reasons that have nothing to do with the change under test more often than the Quality job does. Each workflow uploads `test-results/`, which holds the Playwright trace and the video of a failed test, as an artifact of the run.
 
@@ -72,7 +76,7 @@ Running a test needs two steps first. The setup step changes the machine and run
 ### VoiceOver on macOS
 
 ```bash
-vp run screen-reader:setup
+vp run screen-reader:setup --macos-ignore-tcc-db
 ```
 
 ```bash
@@ -83,26 +87,26 @@ vp run voiceover:install
 vp run test:voiceover
 ```
 
-The setup step is the one to read before you run it, because it changes system settings. This is what `@guidepup/setup` 0.30.0 does on macOS, read from its source, and how to undo each change.
+The setup step is the one to read before you run it, because it changes system settings. `--macos-ignore-tcc-db` leaves out its widest change, the last row of the table, which a developer machine does not need: macOS asks for each permission in a dialog instead. This is what `@guidepup/setup` 0.30.0 does on macOS, read from its source, and how to undo each change.
 
-| What setup changes                                                                                                                                                                                                                                                                                                                   | How to undo it                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| It sets `SCREnableAppleScript` to true in the `com.apple.VoiceOver4/default` preferences, which is half of allowing AppleScript to control VoiceOver.                                                                                                                                                                                | Run `defaults delete com.apple.VoiceOver4/default SCREnableAppleScript`.                                                                                                                                             |
-| It opens VoiceOver Utility and waits up to five minutes for you to tick "Allow VoiceOver to be controlled with AppleScript" on the General tab. That is the other half. It skips this when the box is already ticked.                                                                                                                | Untick the same box.                                                                                                                                                                                                 |
-| It sets `doNotShowSplashScreen` to true in `com.apple.VoiceOverTraining`, so VoiceOver does not show its welcome dialog when it starts.                                                                                                                                                                                              | Run `defaults delete com.apple.VoiceOverTraining doNotShowSplashScreen`.                                                                                                                                             |
-| It sets `AppleDictationAutoEnable` to false in `com.apple.HIToolbox`, so macOS does not offer to turn on dictation.                                                                                                                                                                                                                  | Run `defaults delete com.apple.HIToolbox AppleDictationAutoEnable`.                                                                                                                                                  |
-| If VoiceOver has never run for your user, it starts VoiceOver and stops it again, so that VoiceOver writes its first preferences file.                                                                                                                                                                                               | Nothing to undo.                                                                                                                                                                                                     |
-| It tries to add rows to the macOS permissions database (TCC, for Transparency, Consent and Control) with `sudo -n`. The rows grant your shell, Terminal and `osascript` Accessibility, Full Disk Access, Microphone, Screen Recording and the right to send keystrokes and to control VoiceOver, Finder, System Events and browsers. | On a Mac with System Integrity Protection on, this step fails and setup carries on. If it did succeed, remove the entries under System Settings, Privacy & Security, or run `tccutil reset <service>` for a service. |
+| What setup changes                                                                                                                                                                                                                                                                                                                                                                                           | How to undo it                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It sets `SCREnableAppleScript` to true in the `com.apple.VoiceOver4/default` preferences, which is half of allowing AppleScript to control VoiceOver.                                                                                                                                                                                                                                                        | Run `defaults delete com.apple.VoiceOver4/default SCREnableAppleScript`.                                                                                                                                                                                                            |
+| It opens VoiceOver Utility and waits up to five minutes for you to tick "Allow VoiceOver to be controlled with AppleScript" on the General tab. That is the other half. It skips this when the box is already ticked.                                                                                                                                                                                        | Untick the same box.                                                                                                                                                                                                                                                                |
+| It sets `doNotShowSplashScreen` to true in `com.apple.VoiceOverTraining`, so VoiceOver does not show its welcome dialog when it starts.                                                                                                                                                                                                                                                                      | Run `defaults delete com.apple.VoiceOverTraining doNotShowSplashScreen`.                                                                                                                                                                                                            |
+| It sets `AppleDictationAutoEnable` to false in `com.apple.HIToolbox`, so macOS does not offer to turn on dictation.                                                                                                                                                                                                                                                                                          | Run `defaults delete com.apple.HIToolbox AppleDictationAutoEnable`.                                                                                                                                                                                                                 |
+| If VoiceOver has never run for your user, it starts VoiceOver and stops it again, so that VoiceOver writes its first preferences file.                                                                                                                                                                                                                                                                       | Nothing to undo.                                                                                                                                                                                                                                                                    |
+| Unless you pass `--macos-ignore-tcc-db`, it tries to add rows to the macOS permissions database (TCC, for Transparency, Consent and Control) with `sudo -n`. The rows grant `/bin/bash`, `/bin/zsh`, `/usr/sbin/sshd`, `osascript` and Terminal Accessibility, Full Disk Access, Microphone, Screen Recording and the right to send keystrokes and to control VoiceOver, Finder, System Events and browsers. | The step fails, and setup carries on, when `sudo` needs a password or cannot write to the database. If it did succeed, switch the entries off under System Settings, Privacy & Security. `tccutil reset <service>` also works, but it resets that permission for every application. |
 
 `defaults delete` removes the key, so the setting goes back to the macOS default. If you had set one of these keys yourself, note its value with `defaults read` before you run setup.
 
-When the permissions step fails, macOS asks for each permission in a dialog the first time a test needs it. The dialogs name the application that runs the tests, which is your terminal or editor. To undo those grants, open System Settings, Privacy & Security, and switch the application off under Accessibility and under Automation.
+When the permissions step is skipped or fails, macOS asks for each permission in a dialog the first time a test needs it. The dialogs name the application that runs the tests, which is your terminal or editor. To undo those grants, open System Settings, Privacy & Security, and switch the application off under Accessibility and under Automation.
 
-Setup has two more behaviours that only apply with `--ci`, which the workflow passes and you should not: it turns on Do Not Disturb, and it fails instead of waiting for you to tick the box.
+Setup behaves differently in three ways with `--ci`, which the workflow passes and you should not: it turns on Do Not Disturb, it stops when it cannot write to the permissions database, and it fails instead of waiting for you to tick the box.
 
 The install step downloads a disk image of VoiceOver preferences from Guidepup's GitHub releases into `~/Library/Caches/guidepup/` and checks its SHA-256 hash, and it downloads Playwright's WebKit. To undo it, delete `~/Library/Caches/guidepup/`.
 
-A test run makes three changes of its own. It mounts that disk image at `/Volumes/GuidepupVoiceOverPreferences` and detaches it when VoiceOver stops. It adds Guidepup's identifier to the `SCRCUserDefaultsAlwaysUsePortableIDs` list in `com.apple.VoiceOver4.local.plist`. It creates four symbolic links named `com.apple.VoiceOver4.portable.*` in `~/Library/Group Containers/group.com.apple.VoiceOver/Library/Preferences/`. The list entry and the links stay after the run. The links point into the disk image, so they point at nothing once it is detached, and you can delete them.
+A test run makes changes of its own each time VoiceOver starts. It mounts that disk image at `/Volumes/GuidepupVoiceOverPreferences`, with a shadow file named after the image and ending in `.shadow` beside it in the cache, and detaches it when VoiceOver stops. It adds Guidepup's identifier to the `SCRCUserDefaultsAlwaysUsePortableIDs` list in `com.apple.VoiceOver4.local.plist`. It creates four symbolic links named `com.apple.VoiceOver4.portable.*` in `~/Library/Group Containers/group.com.apple.VoiceOver/Library/Preferences/`. It restarts the macOS preferences daemon twice with `killall cfprefsd`, so that VoiceOver reads the new preferences. The list entry and the links stay after the run. The links point into the disk image, so they point at nothing once it is detached, and you can delete them.
 
 ### NVDA on Windows
 
@@ -132,7 +136,7 @@ vp run orca:install
 xvfb-run dbus-run-session -- vp run test:orca
 ```
 
-Guidepup supports Orca on Ubuntu 26.04 or later and Debian 13 or later, with Linux kernel 7. Setup stops with an error on anything else.
+Guidepup supports Orca on Ubuntu 26.04 or later and Debian 13 or later, with Linux kernel 7. Setup stops with an error on another distribution or an older release. The install step and the test stop with "Linux version not supported" on another kernel.
 
 The setup step runs `sudo apt-get update` and then installs these packages with `sudo apt-get install -y`: `dbus-x11`, `dconf-cli`, `libglib2.0-bin`, `orca`, `pulseaudio`, `python3-dasbus`, `x11-utils`, `xauth`, `xdotool` and `xvfb`. To undo it, remove the packages you did not have before with `sudo apt-get remove`.
 
@@ -144,7 +148,13 @@ A test run loads Guidepup's Orca settings into dconf under `/org/gnome/orca/guid
 
 ### Writing a screen reader test
 
-`e2e/native-range.voiceover.ts`, `e2e/native-range.nvda.ts` and `e2e/native-range.orca.ts` are the models. Each one opens `e2e/fixtures/native-range.html`, moves the screen reader into the page with `navigateToWebContent()`, presses Tab and Arrow Right through the screen reader with `press()`, and reads what it said with `lastSpokenPhrase()`.
+`e2e/native-range.voiceover.ts`, `e2e/native-range.nvda.ts` and `e2e/native-range.orca.ts` are the models, and `e2e/native-range.ts` holds the steps they share. Each test opens `e2e/fixtures/native-range.html`, moves the screen reader to the top of the page, presses Tab through the screen reader with `press()` until the slider has focus, presses Arrow Right the same way, and reads what the screen reader said with `lastSpokenPhrase()`.
+
+Three things in those files are there because the screen readers differ, and a new test needs them too.
+
+- Keyboard focus starts in a different place for each screen reader. Guidepup's `navigateToWebContent()` presses Tab once itself for NVDA and not for VoiceOver or Orca. Press Tab until the element you want has focus, as `tabToVolume` does, and give the page something that takes focus before that element, as the link in the fixture does. Then the last Tab is always one the test pressed, and the phrase it reads is the one spoken on arrival.
+- Orca speaks the name of a key before it speaks what the key did. Guidepup's default capture, `"initial"`, stops listening at the first thing Orca says, so an Orca test sets `orcaStartOptions: { capture: true }`, which listens until Orca has been quiet for a second.
+- A check on the page after each key press, such as `toBeFocused()` or `toHaveValue()`, tells a key that never reached the page apart from a screen reader that said something unexpected.
 
 Assert on the words that matter with `toContain`, not on the whole phrase. The three screen readers order and word the same information differently, and the wording changes between releases of the screen reader and of the operating system.
 

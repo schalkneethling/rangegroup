@@ -29,7 +29,15 @@ const maxTabPresses = 3;
  */
 export async function tabToVolume(page: Page, pressTab: () => Promise<void>): Promise<void> {
   const volume = page.getByRole("slider", { name: "Volume" });
-  const hasFocus = () => volume.evaluate((input) => input === document.activeElement);
+  // A screen reader's key press can return before the browser has moved focus, so this waits a
+  // moment for focus to arrive before it decides that another press is needed.
+  const hasFocus = () =>
+    expect(volume)
+      .toBeFocused({ timeout: 1000 })
+      .then(
+        () => true,
+        () => false,
+      );
 
   for (let presses = 0; presses < maxTabPresses && !(await hasFocus()); presses++) {
     await pressTab();
@@ -41,7 +49,7 @@ export async function tabToVolume(page: Page, pressTab: () => Promise<void>): Pr
  * Opens the fixture page, moves the screen reader into it, presses Tab until the Volume slider
  * has focus and then Arrow Right to raise its value from 50 to 51.
  *
- * `moveIntoPage` is the screen reader's `navigateToWebContent()`, which leaves keyboard focus in
+ * `moveIntoPage` moves the screen reader to the top of the page, which leaves keyboard focus in
  * a different place for each screen reader: Guidepup presses Tab once itself for NVDA, which puts
  * focus on the link, and presses no Tab for VoiceOver and Orca. The page has the link before the
  * slider for that reason: the Tab that lands on the slider is always one this function pressed,
@@ -76,8 +84,10 @@ export async function moveToVolumeAndStepRight(
 
     return { onFocus, afterArrowRight };
   } finally {
-    // Also after a failed step, where the log shows what the screen reader said instead.
-    const log = await screenReader.spokenPhraseLog();
+    // Also after a failed step, where the log shows what the screen reader said instead. The log
+    // cannot be read once the screen reader has stopped, and that must not replace the step's
+    // own error.
+    const log = await screenReader.spokenPhraseLog().catch(() => "not available");
     console.log("Spoken phrase log:", JSON.stringify(log, null, 2));
   }
 }
