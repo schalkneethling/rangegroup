@@ -59,7 +59,7 @@ The file suffix decides which screen reader runs a test. `playwright.screen-read
 
 `docs/behaviour/records/screen-reader-harness.md` quotes what each screen reader said in those runs. Nobody has run a screen reader test on a developer machine yet, so the local commands below come from Guidepup's documentation and source and are untested here.
 
-The Orca test does not use Guidepup's `orca.navigateToWebContent()`, which throws in `@guidepup/playwright` 0.21.0 with `@guidepup/guidepup` 0.40.0 or later. `e2e/orca-web-content.ts` does the same job and says when to remove it.
+The Orca test does not use Guidepup's `orca.navigateToWebContent()`, which throws in `@guidepup/playwright` 0.21.0 with `@guidepup/guidepup` 0.40.0 or later. `e2e/orca-web-content.ts` does the same job until [guidepup-playwright issue 54](https://github.com/guidepup/guidepup-playwright/issues/54) is fixed.
 
 The three workflows are advisory. They are not required checks, because screen reader automation fails for reasons that have nothing to do with the change under test more often than the Quality job does. Each workflow uploads `test-results/`, which holds the Playwright trace and the video of a failed test, as an artifact of the run.
 

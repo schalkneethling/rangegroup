@@ -18,7 +18,7 @@ const maxTitleRequests = 5;
  * answered "Nightly" once before it answered with the page's title, and then stops with what Orca
  * said. The Orca workflow has one window.
  */
-// WORKAROUND(@guidepup/playwright): orca.navigateToWebContent() uses Orca command names that @guidepup/guidepup 0.40.0 moved under their service | remove-when: a release whose navigateOrcaToWebContent uses the namespaced commands
+// WORKAROUND(@guidepup/playwright): orca.navigateToWebContent() uses Orca command names that @guidepup/guidepup 0.40.0 moved under their service | upstream: https://github.com/guidepup/guidepup-playwright/issues/54 | remove-when: a release whose navigateOrcaToWebContent uses the namespaced commands
 export async function moveOrcaIntoPage(page: Page, orca: OrcaPlaywright): Promise<void> {
   const title = (await page.title()).toLowerCase();
   const heard: string[] = [];
