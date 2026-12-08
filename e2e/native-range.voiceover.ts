@@ -8,7 +8,9 @@ test("VoiceOver speaks the name, role and value of a native range input", async 
   page,
   voiceOver,
 }) => {
-  const spoken = await moveToVolumeAndStepRight(page, voiceOver);
+  const spoken = await moveToVolumeAndStepRight(page, voiceOver, () =>
+    voiceOver.navigateToWebContent(),
+  );
 
   expect(spoken.onFocus).toContain("Volume");
   expect(spoken.onFocus).toContain("slider");

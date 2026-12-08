@@ -5,7 +5,7 @@ import { expect } from "@playwright/test";
 import { moveToVolumeAndStepRight } from "./native-range.ts";
 
 test("NVDA speaks the name, role and value of a native range input", async ({ page, nvda }) => {
-  const spoken = await moveToVolumeAndStepRight(page, nvda);
+  const spoken = await moveToVolumeAndStepRight(page, nvda, () => nvda.navigateToWebContent());
 
   expect(spoken.onFocus).toContain("Volume");
   expect(spoken.onFocus).toContain("slider");
