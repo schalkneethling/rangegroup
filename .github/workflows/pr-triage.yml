@@ -1,0 +1,25 @@
+name: PR triage
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read # the config file on the default branch
+  pull-requests: write # read the PR, write the comment
+
+concurrency:
+  group: pr-triage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No actions/checkout: the Action reads everything through the API and never runs PR code.
+      # It has no tagged releases yet, so this SHA is the tip of `main` on 2026-12-10.
+      # Without SUBQ_API_KEY (Dependabot PRs) it logs a warning and exits without failing.
+      - uses: schalkneethling/pr-triage@c3ff223e0974802cc7e2bd5e112cf06418452a53 # main
+        with:
+          subq-api-key: ${{ secrets.SUBQ_API_KEY }}
