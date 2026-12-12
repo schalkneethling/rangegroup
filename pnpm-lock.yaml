@@ -213,8 +213,8 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       html-validate:
-        specifier: ^11.23.0
-        version: 11.23.0(vitest@5.1.1)
+        specifier: ^11.25.0
+        version: 11.25.0(vitest@5.1.1)
       knip:
         specifier: ^6.49.0
         version: 6.49.0
@@ -1896,8 +1896,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  html-validate@11.23.0:
-    resolution: {integrity: sha512-IBJ+UeBhwpmOuxtOGyp69XwmnkX6J1XSA3r+UMHTiN2ZnYvFPURdLC9csPNVWWzctnnbbXlWxeh6TbkJFp22Qw==}
+  html-validate@11.25.0:
+    resolution: {integrity: sha512-cT3uXP02lydhlTtD+gquqLo79i9bzgL18/KswHarYTkY6IauJRZYFD41Rc1vQf2IWOHLp2/TKzU0lEYKAOcbaA==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -3877,7 +3877,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  html-validate@11.23.0(vitest@5.1.1):
+  html-validate@11.25.0(vitest@5.1.1):
     dependencies:
       '@html-validate/stylish': 6.1.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
