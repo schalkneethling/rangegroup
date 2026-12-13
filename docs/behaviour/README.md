@@ -4,12 +4,17 @@ This folder records how the `<rangegroup>` element behaves, and what this polyfi
 
 The polyfill does not behave this way yet. The package's `install()` function does nothing so far, so every scenario outside [package.feature](package.feature) states what the polyfill will do once the issues that build it land. A scenario's tags do not show this: the status tag names the source of the behaviour, and `@untested` says only that no test covers it.
 
-A reader who wants one rule finds it in the area's file, where the scenario's description gives the rule, what the explainer and Chromium say, what the polyfill does, and why. A reader who wants the overview reads this file.
+A reader who wants one rule finds it in the area's file. The scenario's steps state the rule, and the notes under the steps give what the explainer and Chromium say, what the polyfill does, and why. [How a scenario is worded](#how-a-scenario-is-worded) explains that layout. A reader who wants the overview reads this file.
 
 Terms used here:
 
 - A **thumb** is one handle on the track, and it is one `<input type="range">` inside the group.
 - The **gap** is the value of the group's `stepbetween` attribute, the smallest distance allowed between two neighbouring thumbs.
+- A **legal value** is a value that the group's rules allow a thumb to take as things stand: it is on the thumb's own steps, inside its range, and no nearer to a neighbouring thumb than the gap.
+- A **request** is an attempt to give a thumb a new value that the group holds to its rules: a key press, a pointer press or drag, or a call to the polyfill's function `setRangeValue`. A script that assigns to an input's `value` property is not a request.
+- The **resolver** is the code that takes a request and works out the nearest legal value. Chromium's prototype has one, and the polyfill will have one.
+- To **clamp** a value is to move it to the nearest end of a range that it lies outside.
+- To **enhance** a group is what the polyfill does when it starts to hold that group's inputs to the group's rules and to draw its track.
 - The **explainer** is the Open UI proposal for the element. Open UI is the W3C community group that is designing it.
 - **Chromium's prototype** is an unmerged Chromium code change that implements the element, with its tests.
 - The **plan** is the polyfill's implementation plan, which the owner approved on 28 November 2026. It is not stored in this repository.
@@ -56,13 +61,123 @@ An outline scenario, which has an `Examples` table, counts once. The nine areas 
 
 Three things are outside these files. Styling, which covers the pseudo-elements, the stand-in attributes and colours, belongs to a later issue. The exported functions `addThumb` and `removeThumb` exist in Chromium's prototype, and the plan does not list them for the polyfill. The announcements that screen readers make are in the scenarios only where a screen reader changes a value, because Guidepup, the tool that drives desktop screen readers in this project's tests, cannot read what a phone's screen reader says.
 
+## How a scenario is worded
+
+The scenarios are written for engineers, quality assurance (QA) testers and frontend engineers first, and for AI agents second. A tester must be able to pick up one scenario and carry it out by hand, without reading another scenario, Chromium's source or the Open UI minutes. Seven rules keep the scenarios that way. Nothing in the repository checks the rules, so they are kept by hand and by review, like the tags.
+
+1. **The title states the outcome.** It is a full sentence that is either true or false of the polyfill, and it uses the names in rule 5. Write "Home stops at the rangegroup's min when the input's own min is lower". A title such as "Calling install() in Node" names an action and leaves the outcome out.
+2. **A scenario stands on its own.** Its `Given` steps state the markup: each element, and each attribute that is set, written as it is in HTML, such as `min="0"`. An attribute that no step mentions is not set. No file defines shorthand that a later scenario relies on, because a reader forty scenarios further down has not read it.
+3. **Each step holds one action or one check.** In a `When` step, "I" is the person at the keyboard or the pointer, and "a script" is the page's own code. A press and its release are two steps. One `Then` step may state the attributes and the value of one input together, because they change together.
+4. **Every value is concrete.** A step gives the number that a person sets or reads. A position on the track is a share of its length from a named end, such as "40% of the way from its left end". A page is in left-to-right text unless a step sets `dir="rtl"`, so the track starts at its left end.
+5. **Each thing has one name.** The table lists the names that titles and steps use. The notes may also use the shorter words that the list of terms at the top of this page defines.
+6. **The description holds only what a reader needs to follow the steps.** That is a word a step uses, or the arithmetic behind an expected number, in at most three lines. Many scenarios need no description.
+7. **Reasons and sources go under the steps.** They are comment lines, a `# Notes:` block and then a `# Sources:` block, so that the behaviour reads first. The notes say where the behaviour comes from, what the explainer, Chromium and the plan each say, and what the owner still has to decide. Every source link is in the `# Sources:` block. Gherkin accepts a comment on any line of its own, and it accepts nothing else after the last step.
+
+| Thing                                                       | In titles and steps                                                              | In the notes also |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------- |
+| The element                                                 | the rangegroup                                                                   | the group         |
+| One `<input type="range">` in it, counted in document order | the first input, when the step is about its value, attributes, focus or events   | the first thumb   |
+| The handle that is drawn for an input                       | the first thumb, when the step is about what is drawn, pressed or dragged        |                   |
+| What an input holds                                         | "has the value 700", and "still has the value 700" when it must not change       | reads             |
+| The smallest distance between neighbours                    | `stepbetween="50"`, the `stepbetween` distance                                   | the gap           |
+| A value that the rules permit                               | a value the rules allow                                                          | a legal value     |
+| An attempt to set a value that the rules apply to           | "a key, the pointer or a call to setRangeValue asks the input for the value 900" | a request         |
+| The page's code undoing the polyfill                        | "the page calls the function that install() returned"                            | uninstall         |
+
+"The rangegroup" and not "the group" is the name in a step because "group" is also the accessibility role that [naming.feature](naming.feature) checks. To "enhance" a rangegroup has the one meaning that the list of terms gives it, in steps and in notes.
+
+### Three examples
+
+Each example shows a scenario before these rules and after them. The first shows the whole layout. The other two leave the notes out.
+
+**The reasons move under the steps, and a packed step becomes one action or one check per step.** From [keyboard.feature](keyboard.feature):
+
+```gherkin
+# Before
+Scenario Outline: A key stops at the neighbouring thumb
+  The key's result is held to the group's rules, so a thumb stops at its
+  neighbour minus or plus the gap and never pushes it. Home on the second
+  thumb stops at the first thumb.
+  Sources:
+    Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#316
+
+  Given a group of 0 to 1000 with a gap of 50 holds inputs at 250 and 750
+  When I focus the <thumb> input and press <key>
+  Then the <thumb> input reads <result>
+```
+
+```gherkin
+# After
+Scenario Outline: A key that asks for a value beyond the neighbouring input stops short of it
+  End on the first input asks for 1000 and stops at 750 - 50 = 700. Home on
+  the second input asks for 0 and stops at 250 + 50 = 300.
+
+  Given a rangegroup with min="0", max="1000" and stepbetween="50"
+  And the rangegroup holds two range inputs with step="10" and the values 250 and 750
+  When I focus the <input> input
+  And I press <key>
+  Then the <input> input has the value <result>
+
+  # Notes:
+  #   The key's result is held to the group's rules, so a thumb stops at its
+  #   neighbour minus or plus the value of stepbetween and never pushes the
+  #   neighbour. Home on the second thumb stops at the first thumb.
+  # Sources:
+  #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#316
+```
+
+The examples table and the second source link of this scenario are left out of both blocks.
+
+**A step that a person can carry out replaces a step that lists several things at once.** From [keyboard.feature](keyboard.feature):
+
+```gherkin
+# Before
+Given a button, then a group of 0 to 1000 holding three enabled range inputs, then a second button
+When I press Tab starting on the first button
+Then focus moves to the first input, then the second input, then the third input
+```
+
+```gherkin
+# After
+Given a page holds a button "Before", then a rangegroup with min="0" and max="1000", then a button "After"
+And the rangegroup holds three enabled range inputs with step="10"
+And the button "Before" has focus
+When I press Tab three times
+Then focus stops on the first input, then on the second input, then on the third input
+```
+
+**The title states the outcome in the markup's words, and the reason leaves the step.** From [constraints.feature](constraints.feature):
+
+```gherkin
+# Before
+Scenario: One input still draws the group's track with one thumb
+  Given a group of 0 to 1000 with stepbetween "50" holds one range input at 250
+  Then the group draws its track with one thumb and two segments
+  When I focus the thumb and press End
+  Then the thumb reads 1000, because there is no neighbour to keep 50 away from
+```
+
+```gherkin
+# After
+Scenario: A rangegroup with one range input draws its track with one thumb, and stepbetween has no effect
+  With one thumb there is no neighbour to stay 50 away from, so End goes all
+  the way to the max of 1000.
+
+  Given a rangegroup with min="0", max="1000" and stepbetween="50"
+  And the rangegroup holds one range input with step="10" and the value 250
+  Then the rangegroup draws its track with one thumb and two segments
+  When I focus the input
+  And I press End
+  Then the input has the value 1000
+```
+
 ## The tags
 
 Every scenario has exactly one status tag, which says where its behaviour comes from. A second tag says how it is tested.
 
 | Status tag            | Meaning                                                                                                                                                                           |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@resolved`           | An Open UI meeting recorded a resolution that states the behaviour. The description links the minutes or the issue comment.                                                       |
+| `@resolved`           | An Open UI meeting recorded a resolution that states the behaviour. The notes under the scenario link the minutes or the issue comment.                                           |
 | `@explainer-only`     | The explainer states the rule, and Open UI has not resolved it.                                                                                                                   |
 | `@prototype-only`     | The rule comes from Chromium's code and tests alone, or the explainer lists it as an open question and the prototype answers it.                                                  |
 | `@undefined-upstream` | No source states the rule, so the polyfill chose. This includes cases where the polyfill's choice follows none of the sources.                                                    |
@@ -94,7 +209,7 @@ A scenario states what the polyfill should do, and the code follows it.
 
 ## Where the sources disagree
 
-The owner's rule is that Chromium's prototype wins where it has code, and the explainer wins where it has none, except for the deliberate departures in [the departures section](#where-the-polyfill-departs-from-chromium). The plan was written from a partial reading of the prototype, so where Chromium differs from the plan, a scenario follows the plan, says so in its description, and the difference is listed below for the owner to decide.
+The owner's rule is that Chromium's prototype wins where it has code, and the explainer wins where it has none, except for the deliberate departures in [the departures section](#where-the-polyfill-departs-from-chromium). The plan was written from a partial reading of the prototype, so where Chromium differs from the plan, a scenario follows the plan, says so in its notes, and the difference is listed below for the owner to decide.
 
 ### The explainer and Open UI against Chromium
 
