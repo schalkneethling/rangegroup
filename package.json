@@ -41,10 +41,20 @@
     "quality": "vp check && vp test --passWithNoTests && pnpm test:e2e && pnpm lint:styles && pnpm lint:html && pnpm knip",
     "package:check": "publint",
     "test:e2e": "playwright test",
-    "e2e:install": "playwright install chromium firefox webkit"
+    "e2e:install": "playwright install chromium firefox webkit",
+    "screen-reader:setup": "guidepup setup",
+    "voiceover:install": "guidepup install voiceover && playwright install webkit",
+    "nvda:install": "guidepup install nvda && playwright install chromium",
+    "orca:install": "guidepup install orca && playwright install firefox",
+    "test:voiceover": "playwright test --config playwright.screen-reader.config.ts --project voiceover",
+    "test:nvda": "playwright test --config playwright.screen-reader.config.ts --project nvda",
+    "test:orca": "playwright test --config playwright.screen-reader.config.ts --project orca"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@guidepup/guidepup": "^0.41.0",
+    "@guidepup/playwright": "^0.21.0",
+    "@guidepup/setup": "^0.30.0",
     "@playwright/test": "^1.65.1",
     "@schalkneethling/stylelint-plugin-css-property-type-validator": "0.1.0-beta.1",
     "@stryker-mutator/core": "^10.1.1",
