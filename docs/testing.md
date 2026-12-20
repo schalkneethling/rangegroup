@@ -21,6 +21,14 @@ vp test
 
 Unit tests run in Node.js with Vitest, through Vite+. They import from `vite-plus/test`, not from `vitest`, because the lint rule `vite-plus/prefer-vite-plus-imports` rejects the direct import.
 
+## Mutation tests
+
+```bash
+vp run test:mutation
+```
+
+Stryker changes the source one small piece at a time and runs the unit tests against each change. A change that no test fails on is a gap in the tests. The run fails when fewer than 90% of the changes are caught. That threshold is `thresholds.break` in `stryker.config.json`, and it applies to the score of all source files together. No workflow runs the mutation tests, so the threshold holds only when someone runs the command.
+
 ## Browser tests
 
 The browser tests use Playwright Test in Chromium, Firefox and WebKit. Install the three browsers once, and again after an update to `@playwright/test`:
