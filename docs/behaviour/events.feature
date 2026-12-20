@@ -76,8 +76,8 @@ Feature: Events
       #   710 and the polyfill's correction would put the value back to 700.
       #   When the corrected value equals the value before the key press, the
       #   polyfill stops the input event in the capture phase on the group, and
-      #   it stops the matching change event too. No listener on the input or
-      #   the group then hears them, and neither does a listener on the document
+      #   it stops the matching change event too. No listener on the input then
+      #   hears them, and neither does a listener on the group or the document
       #   that was added without the capture option. This matches Chromium,
       #   which marks the key press as handled and fires no event for a key that
       #   resolves to the same value. Where the polyfill is certain which way a
@@ -87,8 +87,11 @@ Feature: Events
       #   nothing to announce. Where it cannot be certain, it lets the browser
       #   change the value, corrects the result and stops the events, as above.
       #   In that second case a capture listener on the document or the window
-      #   runs before the polyfill's listener, so it still hears the input event
-      #   and reads the browser's value. The next scenario covers that limit.
+      #   runs before the polyfill's listener, and so does a capture listener
+      #   that the page added to the group before the polyfill added its own,
+      #   because listeners on one element run in the order they were added.
+      #   Each of those still hears the input event and reads the browser's
+      #   value. The next scenario covers that limit for the document.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#316
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-interaction-datalist.tentative.html#130

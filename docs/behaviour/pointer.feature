@@ -409,13 +409,14 @@ Feature: Pointer
     @prototype-only @untested
     Scenario: With interaction="range", a dragged interval stops at the thumb next to it
       The press lands between the second input, at 300, and the third, at 700.
-      With no stepbetween the second input may come down to the first input's
-      value, 100. That is 200 lower, so the third input comes down by 200 too.
+      The drag to the left end asks for a move of 500 down. With no stepbetween
+      the second input may come down to the first input's value, 100. That is
+      200 lower, so the third input comes down by 200 too.
 
       Given a rangegroup with interaction="range", min="0" and max="1000"
       And the rangegroup holds three range inputs with step="10" and the values 100, 300 and 700
       When I press the track 50% of the way from its left end
-      And I drag towards the left end of the track
+      And I drag to the left end of the track
       Then the second input has the value 100
       And the third input has the value 500
       And the first input still has the value 100
