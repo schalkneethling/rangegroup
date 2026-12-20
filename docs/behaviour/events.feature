@@ -65,7 +65,7 @@ Feature: Events
 
       Given a rangegroup with min="0", max="1000" and stepbetween="50"
       And the rangegroup holds two range inputs with step="10" and the values 700 and 750
-      And I listen for input events and change events on the first input, on the rangegroup and on the document
+      And I listen for input events and change events on the first input, on the rangegroup and on the document, without the capture option
       When I focus the first input
       And I press Arrow Right
       Then the first input still has the value 700
@@ -75,16 +75,20 @@ Feature: Events
       #   The first thumb sits at its limit of 700, so Arrow Right would give
       #   710 and the polyfill's correction would put the value back to 700.
       #   When the corrected value equals the value before the key press, the
-      #   polyfill stops the input event in the capture phase so that no
-      #   listener on the input, the group or the document hears it, and it
-      #   stops the matching change event too. This matches Chromium, which
-      #   marks the key press as handled and fires no event for a key that
+      #   polyfill stops the input event in the capture phase on the group, and
+      #   it stops the matching change event too. No listener on the input or
+      #   the group then hears them, and neither does a listener on the document
+      #   that was added without the capture option. This matches Chromium,
+      #   which marks the key press as handled and fires no event for a key that
       #   resolves to the same value. Where the polyfill is certain which way a
       #   key points, it also cancels the key press itself when the thumb
       #   already sits at its limit and the key would push it further, so the
-      #   browser changes nothing and a screen reader has nothing to announce.
-      #   Where it cannot be certain, it lets the browser change the value,
-      #   corrects the result and stops the event, as above.
+      #   browser changes nothing, no event exists, and a screen reader has
+      #   nothing to announce. Where it cannot be certain, it lets the browser
+      #   change the value, corrects the result and stops the events, as above.
+      #   In that second case a capture listener on the document or the window
+      #   runs before the polyfill's listener, so it still hears the input event
+      #   and reads the browser's value. The next scenario covers that limit.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#316
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-interaction-datalist.tentative.html#130
@@ -131,7 +135,7 @@ Feature: Events
       #   skip onChange.
 
     @polyfill-only @untested
-    Scenario: The events of a drag are not trusted, and the events of a key press are
+    Scenario: The events of a drag are not trusted, and the events of a key press that the browser handles are
       An event's isTrusted property is true when the browser created the event
       and false when a script created it. A press and release on the track is
       the shortest drag.
@@ -150,7 +154,10 @@ Feature: Events
       #   event.isTrusted is false for them. The browser dispatches the events
       #   of a key press, so those stay trusted. A page that rejects untrusted
       #   events will ignore a drag. The plan lists this limit, and
-      #   docs/limits.md repeats it.
+      #   docs/limits.md repeats it. One kind of key press is an exception. The
+      #   optional keyboard module for a datalist handles the arrow keys itself
+      #   and dispatches its own events, so those are not trusted either, as
+      #   datalist.feature describes. This scenario has no datalist.
 
   Rule: A drag fires one input per changed value and one change at the end
 

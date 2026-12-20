@@ -161,7 +161,7 @@ Feature: Naming and semantics
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L318
 
-    @explainer-only @untested
+    @undefined-upstream @untested
     Scenario: The polyfill adds nothing to the rangegroup that makes a screen reader read its min, max or stepbetween
       Given a rangegroup with min="0", max="1000" and stepbetween="50"
       And the rangegroup holds a legend with the text "Price range"
@@ -181,7 +181,8 @@ Feature: Naming and semantics
       #   polyfill adds a group role and a name and leaves the group's min, max
       #   and stepbetween off the group's description, so an author who wants
       #   them read adds aria-describedby. docs/limits.md lists the difference
-      #   from the explainer.
+      #   from the explainer. The expected result follows none of the sources,
+      #   so the scenario is tagged @undefined-upstream and not @explainer-only.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L340
       #   Recorded resolution: https://github.com/openui/open-ui/issues/1339#issuecomment-3643442599

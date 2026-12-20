@@ -57,7 +57,7 @@ Feature: Forms
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L239
 
-    @explainer-only @untested
+    @undefined-upstream @untested
     Scenario: The polyfill's rangegroup is not listed in form.elements, and a selector finds it by its name
       Given a form holds a rangegroup with name="price-range", min="0" and max="1000"
       And the rangegroup holds two range inputs with step="10"
@@ -75,7 +75,9 @@ Feature: Forms
       #   in form.elements and does not provide group.form either. Scripts look
       #   the group up with a selector, such as the attribute selector for name,
       #   or with the polyfill's exported functions. docs/limits.md lists this
-      #   limit. The scenario does not cover document.getElementsByName.
+      #   limit. The expected result follows none of the sources, so the
+      #   scenario is tagged @undefined-upstream and not @explainer-only. The
+      #   scenario does not cover document.getElementsByName.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L238
       #   Chromium, the listing: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.h#112

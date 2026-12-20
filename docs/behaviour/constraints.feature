@@ -618,7 +618,10 @@ Feature: Constraints between thumbs
       #   (3.0000000000000004 steps rounds to 3 steps), so this example is
       #   derived from the code and no test checks it. JavaScript numbers are
       #   binary floating point, so the polyfill counts whole steps from the
-      #   step base and rounds to the step's decimal places.
+      #   step base and rounds to the decimal places of the step or of the step
+      #   base, whichever has more. With min="0.05" and step="0.1" the values
+      #   are 0.05, 0.15 and 0.25, so rounding to the step's one decimal place
+      #   alone would move 0.15 off those values.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#55
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver_test.cc#82
@@ -818,7 +821,11 @@ Feature: Constraints between thumbs
       # Notes:
       #   If the previous thumb plus the gap lies above the next thumb minus the
       #   gap, the thumb has no legal value, and Chromium refuses every key,
-      #   pointer move and script call for it until a script repairs the values.
+      #   pointer move and script call for it until a neighbour's value changes
+      #   and leaves it one. A script can make that change, and so can a key
+      #   press or a drag on a neighbour that can still move. Here Home moves
+      #   the first input to 0, which gives the second input the range 50 to
+      #   490, and Arrow Left then moves it from 520 to 490.
       #   The plan's resolver also returns no value when none is legal, so the
       #   polyfill refuses in the same way. The example is derived from the code
       #   and no test in the prototype checks it.

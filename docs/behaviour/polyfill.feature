@@ -91,20 +91,22 @@ Feature: What the polyfill does to a page
       And the rangegroup has one new element, a track, as its last child
 
       # Notes:
-      #   The polyfill writes only what the plan lists, and only where the
-      #   author wrote nothing. The plan lists everything that the polyfill
-      #   writes onto an author's elements. On the group it writes a marker
-      #   attribute, a role of group and an aria-labelledby that points at the
-      #   first legend, and a state attribute when every thumb is disabled. It
-      #   writes the role and the name only when the author set none. On the
-      #   legend it writes an id only when the legend has none. On each input it
-      #   writes min and max where the author left them out or where they reach
-      #   outside the group's range, two attributes for styling, a start
-      #   position for the thumb and the disabled attribute while the group is
-      #   disabled. Inside the group it adds one track element as the last
-      #   child, hidden from assistive technology. The plan's list has no other
-      #   item, and the names of the marker and styling attributes are decided
-      #   in the issues that build them.
+      #   The polyfill writes only what the plan lists. It keeps a role and a
+      #   legend id that the author wrote, and it replaces an author's min or
+      #   max only where that value reaches outside the group's range. The plan
+      #   lists everything that the polyfill writes onto an author's elements.
+      #   On the group it writes a marker attribute, a role of group and an
+      #   aria-labelledby that points at the first legend, and a state attribute
+      #   when every thumb is disabled. It writes the role and the name only
+      #   when the author set none. On the legend it writes an id only when the
+      #   legend has none. On each input it writes min and max where the author
+      #   left them out or where they reach outside the group's range, two
+      #   attributes for styling, a start position for the thumb and the
+      #   disabled attribute while the group is disabled. Inside the group it
+      #   adds one track element as the last child, hidden from assistive
+      #   technology. The plan's list has no other item, and the names of the
+      #   marker and styling attributes are decided in the issues that build
+      #   them.
 
     @polyfill-only @untested
     Scenario: The function that install() returns removes everything the polyfill wrote
@@ -126,12 +128,14 @@ Feature: What the polyfill does to a page
       #   The plan says that the returned function removes all of it: the
       #   attributes, the track, the listeners and the wrapped setters. The
       #   author's own attributes come back, which means an input's authored min
-      #   and max return. The polyfill writes no value, so an input keeps the
-      #   value it holds at that moment, except that the browser cuts a value to
-      #   the range the restored attributes give. An input with no min or max of
-      #   its own has the default range of 0 to 100, so the second input reads
-      #   100 afterwards, as in the scenario about the effective range in
-      #   constraints.feature.
+      #   and max return. On uninstall the polyfill writes no value, so an input
+      #   keeps the value it holds at that moment, except that the browser cuts
+      #   a value to the range the restored attributes give. The polyfill's one
+      #   planned write of a value happens at enhancement, as the scenario about
+      #   the effective range in constraints.feature describes. An input with no
+      #   min or max of its own has the default range of 0 to 100, so the second
+      #   input reads 100 afterwards, as in the scenario about the effective
+      #   range in constraints.feature.
 
     @prototype-only @untested
     Scenario: An input moved out of its rangegroup gets its own range back, and the browser then lowers its value to fit

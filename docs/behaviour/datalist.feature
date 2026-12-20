@@ -263,8 +263,9 @@ Feature: Datalist
       #   input. Those events come from the polyfill, so event.isTrusted is
       #   false, which conflicts with the plan's statement that keyboard events
       #   stay trusted. This is a proposed departure that awaits the owner's
-      #   decision. The module's alternative is to leave the browser's handling
-      #   in place, which cannot reach a datalist option.
+      #   decision, which the README lists as decision 11. The module's
+      #   alternative is to leave the browser's handling in place, which cannot
+      #   reach a datalist option.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L334
       #   Explainer, the open question: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L967
@@ -307,9 +308,13 @@ Feature: Datalist
       And no input event or change event fires
 
       # Notes:
-      #   Chromium keeps the current value when no option lies in the key's
-      #   direction, and it does not step by the input's step instead. The
-      #   polyfill's module does the same and fires no event.
+      #   Chromium lists the options that the rules allow the input, here 0 and
+      #   100. When that list has at least one option and none lies in the key's
+      #   direction, it keeps the current value, and it does not step by the
+      #   input's step instead. The polyfill's module does the same and fires no
+      #   event. When the rules allow the input no option at all, Chromium does
+      #   step by the input's step. That follows from the code, no test in the
+      #   prototype checks it, and this scenario does not cover it.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#655
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-datalist-keyboard.tentative.html#23

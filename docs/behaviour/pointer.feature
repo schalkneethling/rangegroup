@@ -241,10 +241,10 @@ Feature: Pointer
     Scenario: Two fingers cannot drag two thumbs at once, and a two-finger pinch still zooms the page
       Given a rangegroup with min="0" and max="1000"
       And the rangegroup holds two range inputs with step="10" and the values 250 and 750
-      When I put one finger on each thumb
+      When I put one finger on the first thumb
+      And I put a second finger on the second thumb
       And I drag both fingers
       Then the computed touch-action of the track and of each thumb allows pinch zoom
-      And the first input still has the value 250
       And the second input still has the value 750
 
       # Notes:
@@ -256,7 +256,12 @@ Feature: Pointer
       #   test pinches across the track and checks that the page zoomed. A test
       #   of the polyfill cannot observe a browser's pinch zoom reliably, so the
       #   steps check what the polyfill controls: the touch-action value and the
-      #   two values.
+      #   second input's value. The second finger is a second pointer during a
+      #   press, which the polyfill ignores, so the second thumb cannot move.
+      #   The steps do not check the first input's value. The first finger's
+      #   drag can move the first thumb before the browser takes the gesture
+      #   as a pinch and cancels the drag, and a cancelled drag keeps the
+      #   values it already set. Chromium's test checks neither value.
       # Sources:
       #   Minutes: https://www.w3.org/2026/08/27-openui-minutes.html
       #   Open UI: https://github.com/openui/open-ui/issues/1461

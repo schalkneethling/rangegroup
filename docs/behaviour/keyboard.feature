@@ -78,11 +78,8 @@ Feature: Keyboard
 
   Rule: Keys do what they do on a single range input
 
-    @resolved @untested
-    Scenario Outline: Each key asks for the value that it asks for on a single range input with the same range
-      Page Up and Page Down move by a page step, which is a tenth of the input's
-      range and at least one step. Here the range is 1000, so a page step is 100.
-
+    @explainer-only @untested
+    Scenario Outline: Each arrow key asks for the value that it asks for on a single range input with the same range
       Given a rangegroup with min="0" and max="1000"
       And the rangegroup holds one range input with step="10" and the value 250
       When I focus the input
@@ -95,20 +92,44 @@ Feature: Keyboard
         | Arrow Up    | 260    |
         | Arrow Left  | 240    |
         | Arrow Down  | 240    |
-        | Page Up     | 350    |
-        | Page Down   | 150    |
-        | Home        | 0      |
-        | End         | 1000   |
+
+      # Notes:
+      #   The explainer's list of keys says that an arrow key changes the value
+      #   by one step. The Open UI meeting of 15 May 2025 resolved what Page Up,
+      #   Page Down, Home and End do, and its resolution does not name the arrow
+      #   keys, so the next scenario holds those four keys. The group then holds
+      #   the requested value to its rules, as the following scenarios show.
+      # Sources:
+      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L325
+      #   Minutes: https://www.w3.org/2025/05/15-openui-minutes.html
+      #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#298
+
+    @resolved @untested
+    Scenario Outline: Page Up, Page Down, Home and End ask for the value that they ask for on a single range input with the same range
+      Page Up and Page Down move by a page step, which is a tenth of the input's
+      range and at least one step. Here the range is 1000, so a page step is 100.
+
+      Given a rangegroup with min="0" and max="1000"
+      And the rangegroup holds one range input with step="10" and the value 250
+      When I focus the input
+      And I press <key>
+      Then the input has the value <result>
+
+      Examples:
+        | key       | result |
+        | Page Up   | 350    |
+        | Page Down | 150    |
+        | Home      | 0      |
+        | End       | 1000   |
 
       # Notes:
       #   The Open UI meeting of 15 May 2025 resolved that Page Up, Page Down,
       #   Home and End keep the behaviour they have on a range input today. The
-      #   rows for the arrow keys come from the explainer's list of keys and not
-      #   from the resolution. The group then holds the requested value to its
-      #   rules, as the following scenarios show.
+      #   group then holds the requested value to its rules, as the following
+      #   scenarios show.
       # Sources:
       #   Minutes: https://www.w3.org/2025/05/15-openui-minutes.html
-      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L324
+      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L327
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#298
 
     @prototype-only @untested
@@ -222,7 +243,7 @@ Feature: Keyboard
       #   own direction, so the polyfill as planned does not meet this scenario.
       #   The plan does not say how the polyfill would ignore a child's own
       #   direction. The README lists this as a proposed departure for the owner
-      #   to decide.
+      #   to decide, as decision 12.
       # Sources:
       #   Minutes: https://www.w3.org/2026/10/08-openui-minutes.html
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-writing-modes.tentative.html#83

@@ -112,6 +112,6 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 
 **Draft.**
 
-> With a datalist attached, Chromium's prototype moves an arrow key to the next legal option and leaves the value alone when no option lies in that direction. It does not fall back to stepping by the input's step. With options 0, 100, 1000 and 10000 and the first thumb at 100, a second thumb at 1000 and a gap of 1, Arrow Right on the first thumb does nothing, because 1000 is out of reach. Should the key do nothing in that case, as it does today, or step?
+> With a datalist attached, Chromium's prototype moves an arrow key to the next option that the group's rules allow the thumb. When the rules allow the thumb at least one option and none lies in that direction, it leaves the value alone and does not fall back to stepping by the input's step. It steps by the input's step only when the rules allow the thumb no option at all. With options 0, 100, 1000 and 10000 and the first thumb at 100, a second thumb at 1000 and a gap of 1, Arrow Right on the first thumb does nothing, because 0 and 100 are allowed and 1000 is out of reach. Should the key do nothing in that case, as it does today, or step?
 
 **Evidence.** [datalist.feature](behaviour/datalist.feature), and the key handling for options ([html_range_group_element.cc line 655](https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#655)).
