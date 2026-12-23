@@ -2,7 +2,7 @@
 
 These are drafts, written for the project owner to read, edit and post. Nothing here has been posted anywhere. The polyfill has no behaviour yet, so where a draft says what the polyfill does, it states the planned behaviour and says that it is planned. Open UI is the W3C community group that is designing the `<rangegroup>` element, and it keeps its proposal in an explainer and its questions in issues on `github.com/openui/open-ui`.
 
-Each draft says whether an Open UI issue already covers it, so the owner knows where to post it. A search of the open and the closed Open UI issues for `rangegroup` and for the terms of each draft, made on 5 December 2026, produced the "covered by" column below, and a draft says "no issue found" when that search found none. A check on 8 December 2026 found three `rangegroup` issues updated since that search: issue 1541, which closed, and issues 1542 and 1550, which gained no comment. The evidence for every draft is in the [behaviour reference](behaviour/README.md), which is written against [explainer commit `e6d1c1ee`](https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L1) and [Chromium change 8620854 at patch set 2](https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2).
+Each draft says whether an Open UI issue already covers it, so the owner knows where to post it. A search of the open and the closed Open UI issues for `rangegroup` and for the terms of each draft, made on 5 December 2026, produced the "covered by" column below, and a draft says "no issue found" when that search found none. A check on 8 December 2026 found three `rangegroup` issues updated since that search: issue 1541, which closed, and issues 1542 and 1550, which gained no comment. A check on 23 December 2026 found three resolutions and one new issue. The meeting of 10 December 2026 resolved issues 1542 and 1550, on which inputs take part across slots and shadow trees and on a `<datalist>` inside the group, and no draft below covers either subject. The meeting of 17 December 2026 resolved issue 1245: a child range that goes beyond the group's is an author error, and the new [issue 1559](https://github.com/openui/open-ui/issues/1559) asks what a browser does with such a thumb. Issue 1245 then closed, so draft 4 now names issue 1559 and draft 7 names a new issue only. A comment of 17 December 2026 on issue 1184, from the person who opened it, says that the issue should already be closed and asks for new issues with dedicated questions, so drafts 1 and 2 now go in new issues. The evidence for every draft is in the [behaviour reference](behaviour/README.md), which is written against [explainer commit `e6d1c1ee`](https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L1) and [Chromium change 8620854 at patch set 2](https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2).
 
 In the drafts, "Chromium's prototype" is the unmerged Chromium code change that implements the element, a "thumb" is one `<input type="range">` inside the group, and the "gap" is the value of the group's `stepbetween` attribute.
 
@@ -11,7 +11,7 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 | 1   | Which thumb a press picks when two thumbs share a value  | Partly, by [issue 1184](https://github.com/openui/open-ui/issues/1184)                                       |
 | 2   | What happens when values already break the group's rules | Partly, by [issue 1184](https://github.com/openui/open-ui/issues/1184) and an open question in the explainer |
 | 3   | Whether a script write to `value` is constrained         | Partly, by the same open question                                                                            |
-| 4   | A child range that lies outside the group's              | Yes, [issue 1245](https://github.com/openui/open-ui/issues/1245)                                             |
+| 4   | A child range that lies outside the group's              | Yes, [issue 1559](https://github.com/openui/open-ui/issues/1559), which follows the closed issue 1245        |
 | 5   | A legend inside the group is invalid HTML                | Partly, by [issue 1541](https://github.com/openui/open-ui/issues/1541), which is closed                      |
 | 6   | The range that a thumb reports to assistive technology   | No issue found                                                                                               |
 | 7   | A change to the group's `min` or `max` rewrites a value  | No issue found                                                                                               |
@@ -20,7 +20,7 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 
 ## 1. Which thumb a press picks when two thumbs share a value
 
-**Where to post.** A comment on [issue 1184](https://github.com/openui/open-ui/issues/1184), "Thumb collision handling", which is open. That issue asks which of two overlapping thumbs appears on top and how a pointer selects the other one. It does not ask which thumb a track press moves, so this draft adds the question.
+**Where to post.** A new Open UI issue that links [issue 1184](https://github.com/openui/open-ui/issues/1184), "Thumb collision handling". Issue 1184 is open, but a comment of 17 December 2026 on it, from the person who opened it, says it should already be closed and asks for new issues with dedicated questions. Issue 1184 asks which of two overlapping thumbs appears on top and how a pointer selects the other one. It does not ask which thumb a track press moves, so this draft adds the question.
 
 **Draft.**
 
@@ -32,7 +32,7 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 
 ## 2. What happens when values already break the group's rules
 
-**Where to post.** A comment on [issue 1184](https://github.com/openui/open-ui/issues/1184). Its opening post lists programmatic changes among its questions, and a comment of 26 November 2026 asks how a `stepbetween` that cannot be satisfied is handled. The explainer also lists programmatic constraint violations as an open question ([line 964](https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L964)).
+**Where to post.** A new Open UI issue that links [issue 1184](https://github.com/openui/open-ui/issues/1184), for the reason that draft 1 gives. The opening post of issue 1184 lists programmatic changes among its questions, and a comment of 26 November 2026 asks how a `stepbetween` that cannot be satisfied is handled. The explainer also lists programmatic constraint violations as an open question ([line 964](https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L964)).
 
 **Draft.**
 
@@ -58,11 +58,11 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 
 ## 4. A child range that lies outside the group's
 
-**Where to post.** [Issue 1245](https://github.com/openui/open-ui/issues/1245), "Attribute disagreements", which is open. It already lists options in comments of 23 November and 1 December 2026, so this draft only adds what the prototype does.
+**Where to post.** [Issue 1559](https://github.com/openui/open-ui/issues/1559), "Define behavior for out-of-bounds child inputs ('broken thumb')", which is open. It follows [issue 1245](https://github.com/openui/open-ui/issues/1245), "Attribute disagreements", which resolved on 17 December 2026 that a child range beyond the group's is an author error, and closed on 18 December 2026. Issue 1559 already lists four options for what a browser does with such a thumb, so this draft only adds what the prototype does.
 
 **Draft.**
 
-> For the case in this issue, where a thumb's own range does not overlap the group's, Chromium's prototype finds no legal value and refuses every request. A key changes nothing and fires no event, a pointer move is ignored, and `setRangeValue` throws an `InvalidStateError`. The polyfill that this project is building plans to do the same, so a thumb whose range is 200 to 300 in a group of 0 to 100 would not move. If Open UI prefers one of the options in this thread, such as using the closest boundary of the group, the prototype and the polyfill would change together.
+> For the example in this issue, where a thumb's own range does not overlap the group's, Chromium's prototype finds no legal value and refuses every request. A key changes nothing and fires no event, a pointer move is ignored, and `setRangeValue` throws an `InvalidStateError`. The polyfill that this project is building plans to do the same, so a thumb whose range is 200 to 300 in a group of 0 to 100 would not move. If Open UI prefers one of the options in this issue, such as pinning the thumb to the closest edge of the group's track, the prototype and the polyfill would change together.
 
 **Evidence.** [constraints.feature](behaviour/constraints.feature), and the resolver ([range_group_constraint_resolver.cc line 247](https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247)).
 
@@ -88,7 +88,7 @@ In the drafts, "Chromium's prototype" is the unmerged Chromium code change that 
 
 ## 7. A change to the group's `min` or `max` rewrites a value
 
-**Where to post.** No issue found. A new issue or a comment on [issue 1245](https://github.com/openui/open-ui/issues/1245) would carry it.
+**Where to post.** No issue found. A new issue would carry it, because [issue 1245](https://github.com/openui/open-ui/issues/1245), which this note named as the other place before, closed on 18 December 2026.
 
 **Draft.**
 
