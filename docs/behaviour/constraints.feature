@@ -617,11 +617,10 @@ Feature: Constraints between thumbs
       #   exactly 0.3 follows from counting whole steps from the step base
       #   (3.0000000000000004 steps rounds to 3 steps), so this example is
       #   derived from the code and no test checks it. JavaScript numbers are
-      #   binary floating point, so the polyfill counts whole steps from the
-      #   step base and rounds to the decimal places of the step or of the step
-      #   base, whichever has more. With min="0.05" and step="0.1" the values
-      #   are 0.05, 0.15 and 0.25, so rounding to the step's one decimal place
-      #   alone would move 0.15 off those values.
+      #   binary floating point, so the polyfill first turns every number into
+      #   a whole count of the smallest decimal unit in play, and counts steps
+      #   in those. With min="0.05" and step="0.1" the unit is 0.01: the step is
+      #   10 units, and the values 0.05, 0.15 and 0.25 are 5, 15 and 25 units.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#55
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver_test.cc#82
