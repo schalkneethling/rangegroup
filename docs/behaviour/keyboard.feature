@@ -169,7 +169,17 @@ Feature: Keyboard
       #   the result back into the thumb's range, so Home lands on the group's
       #   minimum. The polyfill gets the same result because it narrows the
       #   input's min to the group's min.
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error", and left what a browser does with such a thumb to issue
+      #   1559, which is open. An input of 0 to 100 in a group of 10 to 90
+      #   is that error, so the result here is the prototype's and may change.
+      #   The scenarios under "Each thumb's range is the overlap of its own
+      #   range and the rangegroup's" in constraints.feature have the detail.
       # Sources:
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-interaction-datalist.tentative.html#52
 
     @undefined-upstream @untested
@@ -193,7 +203,17 @@ Feature: Keyboard
       #   in the polyfill. The example is derived from the code and nothing in
       #   the prototype tests it. docs/limits.md lists this difference, which
       #   follows from how a polyfill works.
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error", and left what a browser does with such a thumb to issue
+      #   1559, which is open. An input of 0 to 100 in a group of 10 to 90
+      #   is that error, and the difference shows only in such markup.
+      #   The scenarios under "Each thumb's range is the overlap of its own
+      #   range and the rangegroup's" in constraints.feature have the detail.
       # Sources:
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#357
 
   Rule: The rangegroup owns the direction of the keys
