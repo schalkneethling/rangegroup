@@ -427,6 +427,37 @@ describe("resolve: values that already break the group's rules", () => {
   });
 });
 
+describe("an answer with more digits than a JavaScript number holds", () => {
+  // The steps are 0.01, 0.08, 0.15 and so on. The nearest step to the request is 1000000000000000.03.
+  const wide = [thumb(0.01, { min: 0.01, max: 2e15, step: 0.07 })];
+  // The same steps below zero: -0.01, -0.08, -0.15 and so on.
+  const below = [thumb(-0.01, { min: -2e15, max: -0.01, step: 0.07, stepBase: -0.01 })];
+
+  test("resolve refuses it and does not return the nearby number that is off the steps", () => {
+    expect(resolve(1e15, 0, wide, group(0, 2e15))).toBeNull();
+  });
+
+  test("legalRange has no answer when an end of the range is 1999999999999999.98", () => {
+    expect(legalRange(0, wide, group(0, 2e15))).toBeNull();
+  });
+
+  test("legalRange has no answer when only the lower end is -1999999999999999.98", () => {
+    expect(legalRange(0, below, group(-2e15, 0))).toBeNull();
+  });
+
+  test("an answer with 16 digits that a number does hold is returned", () => {
+    const whole = [thumb(0, { max: Number.MAX_SAFE_INTEGER, step: 3 })];
+    const any = [thumb(0, { step: null })];
+
+    expect(resolve(9007199254740990, 0, whole, group(0, null))).toBe(9007199254740990);
+    expect(resolve(0.1234567890123456, 0, any, group(0, 1))).toBe(0.1234567890123456);
+  });
+
+  test("a negative answer with too many digits is refused as well", () => {
+    expect(resolve(-1e15, 0, below, group(-2e15, 0))).toBeNull();
+  });
+});
+
 describe("resolve: input it cannot work with", () => {
   test.each([-1, 2, 0.5, Number.NaN])("no thumb at position %d", (index) => {
     expect(resolve(500, index, thumbs([250, 750]), group(0, 1000))).toBeNull();

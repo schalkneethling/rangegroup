@@ -150,9 +150,10 @@ export function parseParticipant(attributes: ParticipantAttributes, group: Group
  * Returns the nearest value to `requested` that the group's rules allow the
  * thumb at `index`, or `null` when the thumb may not move there.
  *
- * The result is `null` in three cases: the rules allow the thumb no value at
+ * The result is `null` in four cases: the rules allow the thumb no value at
  * all, the nearest allowed value lies on the opposite side of the thumb's
- * current value from the request, or an argument is not a usable number.
+ * current value from the request, an argument is not a usable number, or the
+ * nearest allowed value has more digits than a JavaScript number holds.
  *
  * A result equal to the thumb's current value means the thumb stays put.
  */
@@ -184,7 +185,9 @@ export function resolve(
 
 /**
  * Returns the range the thumb at `index` may move in now, with both ends on
- * the thumb's steps, or `null` when the rules allow it no value.
+ * the thumb's steps. The result is `null` when the rules allow the thumb no
+ * value, and when an end of the range has more digits than a JavaScript number
+ * holds.
  *
  * The range runs from the previous thumb plus the gap to the next thumb minus
  * the gap, inside the thumb's own range and the group's. When the values
@@ -209,7 +212,10 @@ export function legalRange(
     return null;
   }
 
-  return { min: fromScaled(ends[0], problem.places), max: fromScaled(ends[1], problem.places) };
+  const min = fromScaled(ends[0], problem.places);
+  const max = fromScaled(ends[1], problem.places);
+
+  return min === null || max === null ? null : { min, max };
 }
 
 /** Checks the arguments and turns them into whole numbers of one shared decimal unit. */
@@ -408,12 +414,22 @@ function toScaled(number: number, places: number): bigint {
   return BigInt(Math.sign(number)) * BigInt(digits) * 10n ** BigInt(power + places);
 }
 
-function fromScaled(scaled: bigint, places: number): number {
+/**
+ * Turns a scaled whole number back into a number, or returns `null` when no
+ * JavaScript number holds it. 1000000000000000.03 has 18 digits and becomes
+ * 1000000000000000, which is a different value and may lie off the steps, so
+ * the result is checked by scaling it again.
+ */
+function fromScaled(scaled: bigint, places: number): number | null {
   const digits = distance(scaled, 0n)
     .toString()
     .padStart(places + 1, "0");
   const point = digits.length - places;
   const text = `${digits.slice(0, point)}.${digits.slice(point)}`;
+  const number = Number(scaled < 0n ? `-${text}` : text);
 
-  return Number(scaled < 0n ? `-${text}` : text);
+  // The shortest text for `number` never has more decimal places than `text`
+  // has, because `text` is itself one way to write `number`. So toScaled() is
+  // never asked for a negative power of ten here.
+  return toScaled(number, places) === scaled ? number : null;
 }

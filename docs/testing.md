@@ -27,7 +27,7 @@ Unit tests run in Node.js with Vitest, through Vite+. They import from `vite-plu
 vp run test:mutation
 ```
 
-Stryker changes the source one small piece at a time and runs the unit tests against each change. A change that no test fails on is a gap in the tests. The run fails when fewer than 90% of the changes are caught. That threshold is `thresholds.break` in `stryker.config.json`, and it applies to the score of all source files together. No workflow runs the mutation tests, so the threshold holds only when someone runs the command.
+Stryker changes the source one small piece at a time and runs the unit tests against each change. A change that no test fails on is a gap in the tests. The run fails when fewer than 90% of the changes are caught. That threshold is `thresholds.break` in `stryker.thresholds.mjs`, which is the config the command gives to Stryker: it takes the settings in `stryker.config.json` and adds the threshold. Calavera's state file lists `stryker.config.json` as a file it manages, so the threshold cannot live there. It applies to the score of all source files together. No workflow runs the mutation tests, so the threshold holds only when someone runs the command.
 
 ## Browser tests
 

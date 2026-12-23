@@ -4,10 +4,5 @@
   "plugins": ["@stryker-mutator/vitest-runner"],
   "tsconfigFile": "stryker-skips-tsconfig-preprocessing.json",
   "reporters": ["clear-text", "html"],
-  "ignorePatterns": ["/.claude"],
-  "thresholds": {
-    "high": 95,
-    "low": 90,
-    "break": 90
-  }
+  "ignorePatterns": ["/.claude"]
 }

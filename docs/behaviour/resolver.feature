@@ -340,6 +340,30 @@ Feature: The constraint resolver
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#261
 
+  Rule: An answer that a JavaScript number cannot hold
+
+    @polyfill-only @unit:src/resolver.test.ts
+    Scenario: The resolver refuses an answer that has more digits than a JavaScript number holds
+      The input's steps are 0.01, 0.08, 0.15 and so on. The step nearest to the
+      value asked for is 1000000000000000.03, which has 18 digits.
+
+      Given a rangegroup with min="0" and max="2000000000000000"
+      And the rangegroup holds one range input with min="0.01", step="0.07" and the value 0.01
+      When the resolver is asked for the value 1000000000000000 for the first input
+      Then the resolver answers that the input may not move
+      When the resolver is asked for the range the first input may move in
+      Then the resolver has no answer
+
+      # Notes:
+      #   A JavaScript number holds about 15 to 17 digits. As a number,
+      #   1000000000000000.03 becomes 1000000000000000, which is not one of the
+      #   input's steps, so the resolver refuses the move. The upper end of the
+      #   input's range, 1999999999999999.98, has the same problem. Chromium's
+      #   decimal type holds 18 digits, so a browser with the element built in
+      #   can hold both values. The polyfill does not match that.
+      # Sources:
+      #   Chromium, kPrecision, which is not part of the change: https://chromium.googlesource.com/chromium/src/+/7c43f4a1794d8356db0b34c44511235a10fb7b8e/third_party/blink/renderer/platform/wtf/decimal.cc#49
+
   Rule: The resolver is arithmetic only
 
     @polyfill-only @unit:src/resolver.test.ts
