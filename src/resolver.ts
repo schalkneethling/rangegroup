@@ -172,12 +172,12 @@ export function resolve(
 
 /**
  * Returns the range the thumb at `index` may move in now, with both ends on
- * the thumb's steps. The result is `null` when the rules allow the thumb no
- * value, and when an end of the range has more digits than a JavaScript number
- * holds.
+ * the thumb's steps.
  *
  * The range runs from the previous thumb plus the gap to the next thumb minus
- * the gap, inside the thumb's own range and the group's. When the values
+ * the gap, inside the thumb's own range and the group's. The result is `null`
+ * when no step of the thumb lies in that range, and when an end of the range
+ * has more digits than a JavaScript number holds. When the values
  * already break the group's order, a thumb that is not a neighbour can cut a
  * stretch out of this range. `resolve()` accounts for that, and this function
  * does not. The thumb's current value may lie outside the range.
