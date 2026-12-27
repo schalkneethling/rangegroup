@@ -6,9 +6,8 @@
  * reads attributes and writes values calls it with plain numbers.
  *
  * The rules follow Chromium's prototype (change 8620854, patch set 2,
- * range_group_constraint_resolver.cc and html_range_group_element.cc), with one
- * addition from this project's plan: a request never moves a thumb the
- * opposite way. docs/behaviour/resolver.feature states each rule.
+ * range_group_constraint_resolver.cc and html_range_group_element.cc).
+ * docs/behaviour/resolver.feature states each rule.
  *
  * Every number is turned into a whole number of the smallest decimal unit in
  * play before any arithmetic, and BigInt does the arithmetic. A request for
@@ -29,7 +28,7 @@ export interface Group {
 
 /** One range input of the group. The inputs are listed in the order they appear in the markup. */
 export interface Participant {
-  /** The value the input holds before the request. */
+  /** The value the input holds. A thumb's own value does not change what `resolve()` answers for it. */
   readonly value: number;
   /** The input's own `min`, before the group narrows it. */
   readonly min: number;
@@ -61,10 +60,7 @@ export interface ParticipantAttributes {
   readonly step: string | null;
   /** The `value` attribute, which the steps count from when neither the input nor the group has a `min`. */
   readonly defaultValue: string | null;
-  /**
-   * The input's `value` property before the request. Inside an `input` event
-   * the property already holds the requested value, so read it earlier.
-   */
+  /** The input's current value, as its `value` property gives it. */
   readonly value: string;
 }
 
@@ -72,7 +68,6 @@ export interface ParticipantAttributes {
 interface Problem {
   readonly places: number;
   readonly requested: bigint;
-  readonly current: bigint;
   /** The value of every other thumb. */
   readonly others: readonly bigint[];
   readonly gap: bigint;
@@ -148,14 +143,15 @@ export function parseParticipant(attributes: ParticipantAttributes, group: Group
 
 /**
  * Returns the nearest value to `requested` that the group's rules allow the
- * thumb at `index`, or `null` when the thumb may not move there.
+ * thumb at `index`, or `null` when there is none.
  *
- * The result is `null` in four cases: the rules allow the thumb no value at
- * all, the nearest allowed value lies on the opposite side of the thumb's
- * current value from the request, an argument is not a usable number, or the
- * nearest allowed value has more digits than a JavaScript number holds.
+ * The result is `null` in three cases: the rules allow the thumb no value at
+ * all, an argument is not a usable number, or the nearest allowed value has
+ * more digits than a JavaScript number holds.
  *
- * A result equal to the thumb's current value means the thumb stays put.
+ * A thumb whose value already breaks the rules gets its nearest allowed value,
+ * which can lie on the opposite side from the request. A result equal to the
+ * thumb's current value means the thumb stays put.
  */
 export function resolve(
   requested: number,
@@ -171,16 +167,7 @@ export function resolve(
 
   const nearest = nearestLegalValue(problem);
 
-  if (nearest === null) {
-    return null;
-  }
-
-  const { current } = problem;
-  const movesAgainstTheRequest =
-    (problem.requested > current && nearest < current) ||
-    (problem.requested < current && nearest > current);
-
-  return movesAgainstTheRequest ? null : fromScaled(nearest, problem.places);
+  return nearest === null ? null : fromScaled(nearest, problem.places);
 }
 
 /**
@@ -279,7 +266,6 @@ function prepare(
   return {
     places,
     requested: scaledRequested,
-    current: values[index],
     others: values.filter((_, position) => position !== index),
     gap: scaledGap,
     lo,

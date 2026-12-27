@@ -254,8 +254,8 @@ Feature: The constraint resolver
 
   Rule: Values that already break the rangegroup's rules
 
-    @undefined-upstream @unit:src/resolver.test.ts
-    Scenario Outline: The resolver never answers with a value on the opposite side of the input's current value
+    @prototype-only @unit:src/resolver.test.ts
+    Scenario Outline: An input that breaks the rules gets its nearest allowed value, whichever way it is asked to go
       The first input, at 900, is only allowed 0 to 700. The second, at 750, is
       only allowed 950 to 1000.
 
@@ -265,29 +265,22 @@ Feature: The constraint resolver
       Then the resolver answers <answer>
 
       Examples:
-        | input  | requested | answer                      |
-        | first  | 890       | 700                         |
-        | first  | 910       | that the input may not move |
-        | first  | 0         | 0                           |
-        | first  | 1000      | that the input may not move |
-        | second | 740       | that the input may not move |
-        | second | 760       | 950                         |
-        | second | 0         | that the input may not move |
-        | second | 1000      | 1000                        |
+        | input  | requested | answer |
+        | first  | 890       | 700    |
+        | first  | 910       | 700    |
+        | first  | 0         | 0      |
+        | first  | 1000      | 700    |
+        | second | 740       | 950    |
+        | second | 760       | 950    |
+        | second | 0         | 950    |
+        | second | 1000      | 1000   |
 
       # Notes:
-      #   This is the plan's rule, and Chromium differs: it moves the input to
-      #   its nearest allowed value in either direction. The README lists the
-      #   disagreement for the owner (decision 1). The plan states the rule for
-      #   key presses. The resolver applies it to every request, so a drag and a
-      #   call to setRangeValue follow it too unless the owner decides
-      #   otherwise.
-      #
-      #   The rule also refuses two moves that do not look like a move the
-      #   opposite way. An input that sits off its steps, at 3 on steps of 10,
-      #   may not move to 4, because the nearest step to 4 is 0. An input that
-      #   sits nearer than stepbetween to an input other than a neighbour may
-      #   not move further in, even when allowed values lie beyond that input.
+      #   A request for 910 asks the first input to go up, and the answer, 700,
+      #   is below where the input is. Chromium does this, and nothing in the
+      #   explainer covers values that are already out of order. The plan had a
+      #   rule of its own that refused such a move. The owner decided on 27
+      #   December 2026 to follow Chromium (decision 1 in the README).
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
 
@@ -301,10 +294,10 @@ Feature: The constraint resolver
       Then the resolver answers 700
 
       # Notes:
-      #   The request is on neither side of the current value, so the plan's
-      #   rule does not refuse it. Code that calls the resolver must not ask
-      #   for an input's own value unless it means to correct the input,
-      #   because the polyfill never changes a value on its own.
+      #   An input's own value does not change what the resolver answers for
+      #   it. Code that calls the resolver must not ask for an input's own value
+      #   unless it means to correct the input, because the polyfill never
+      #   changes a value on its own.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
 

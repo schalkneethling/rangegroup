@@ -367,32 +367,41 @@ describe("resolve: stretches cut out around thumbs that are not neighbours", () 
 
 describe("resolve: values that already break the group's rules", () => {
   // The first thumb, at 900, may only be 0 to 700. The second, at 750, may only be 950 to 1000.
+  // Each row is a key in Chromium's table in docs/behaviour/README.md.
   test.each([
     { name: "first, Arrow Left", index: 0, requested: 890, result: 700 },
-    { name: "first, Arrow Right", index: 0, requested: 910, result: null },
+    { name: "first, Arrow Right", index: 0, requested: 910, result: 700 },
     { name: "first, Home", index: 0, requested: 0, result: 0 },
-    { name: "first, End", index: 0, requested: 1000, result: null },
+    { name: "first, End and Page Up", index: 0, requested: 1000, result: 700 },
     { name: "first, Page Down", index: 0, requested: 800, result: 700 },
-    { name: "second, Arrow Left", index: 1, requested: 740, result: null },
+    { name: "second, Arrow Left", index: 1, requested: 740, result: 950 },
     { name: "second, Arrow Right", index: 1, requested: 760, result: 950 },
-    { name: "second, Home", index: 1, requested: 0, result: null },
+    { name: "second, Home", index: 1, requested: 0, result: 950 },
     { name: "second, End", index: 1, requested: 1000, result: 1000 },
     { name: "second, Page Up", index: 1, requested: 850, result: 950 },
-    { name: "second, Page Down", index: 1, requested: 650, result: null },
-  ])("a request never moves a thumb the opposite way: $name", ({ index, requested, result }) => {
-    expect(resolve(requested, index, thumbs([900, 750]), group(0, 1000, 50))).toBe(result);
-  });
+    { name: "second, Page Down", index: 1, requested: 650, result: 950 },
+  ])(
+    "a thumb moves to its nearest legal value, whichever way the request points: $name",
+    ({ index, requested, result }) => {
+      expect(resolve(requested, index, thumbs([900, 750]), group(0, 1000, 50))).toBe(result);
+    },
+  );
 
   test("a request for the thumb's own value moves it to the nearest legal value", () => {
     expect(resolve(900, 0, thumbs([900, 750]), group(0, 1000, 50))).toBe(700);
     expect(resolve(750, 1, thumbs([900, 750]), group(0, 1000, 50))).toBe(950);
   });
 
-  // The nearest step to each refused request is 0, which is below the thumb.
+  test("the thumb's own value does not change the answer", () => {
+    for (const own of [0, 500, 700, 900, 1000]) {
+      expect(resolve(910, 0, thumbs([own, 750]), group(0, 1000, 50))).toBe(700);
+    }
+  });
+
+  // The steps are 0, 10, 20 and so on, and the thumb sits between two of them.
   test.each([
-    { requested: 3.1, result: null },
-    { requested: 4, result: null },
-    { requested: 4.9, result: null },
+    { requested: 3.1, result: 0 },
+    { requested: 4.9, result: 0 },
     { requested: 5, result: 10 },
     { requested: 2, result: 0 },
   ])("a thumb at 3 on steps of 10 gives $result for a request of $requested", (row) => {
@@ -401,8 +410,8 @@ describe("resolve: values that already break the group's rules", () => {
 
   // The second thumb, at 32, is inside the cut-out from 30 to 50 around the fourth thumb at 40.
   test.each([
-    { requested: 33, result: null },
-    { requested: 39, result: null },
+    { requested: 33, result: 30 },
+    { requested: 39, result: 30 },
     { requested: 41, result: 50 },
     { requested: 31, result: 30 },
   ])(
