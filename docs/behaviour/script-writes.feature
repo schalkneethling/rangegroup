@@ -113,7 +113,17 @@ Feature: Script writes
       #   enhancing an input with a wider range in constraints.feature raises
       #   the same question for a value that is already on the page, and the
       #   README lists both for the owner to decide (decision 3).
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error", and left what a browser does with such a thumb to issue
+      #   1559, which is open. An input with max="2000" in a group with
+      #   max="1000" is that error, and no source says yet what a write does.
+      #   The scenarios under "Each thumb's range is the overlap of its own
+      #   range and the rangegroup's" in constraints.feature have the detail.
       # Sources:
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium, the child's range: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#198
 
     @polyfill-only @untested

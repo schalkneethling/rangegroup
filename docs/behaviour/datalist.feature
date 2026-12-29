@@ -132,7 +132,7 @@ Feature: Datalist
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1592
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-datalist-keyboard.tentative.html#53
 
-    @undefined-upstream @untested
+    @prototype-only @untested
     Scenario: A datalist inside a rangegroup that has no list attribute draws no ticks
       Given a rangegroup with min="0" and max="100", and no list attribute
       And the rangegroup holds two range inputs with step="1" and the values 20 and 80
@@ -140,12 +140,38 @@ Feature: Datalist
       Then the track shows no ticks
 
       # Notes:
-      #   Open UI has not decided what a datalist directly inside the group,
-      #   with no list attribute, means (issue 1550). The polyfill and Chromium
-      #   both read only the datalist that the list attribute names, so such a
-      #   datalist draws no ticks.
+      #   This scenario follows Chromium's prototype and disagrees with an Open
+      #   UI resolution, and the owner has not yet decided between them.
+      #   Chromium: the code reads only the datalist that the group's list
+      #   attribute names, so a datalist inside the group draws no ticks. The
+      #   polyfill plans the same.
+      #   Open UI: the meeting of 10 December 2026 resolved on issue 1550
+      #   "Nesting a datalist in a rangegroup makes sense, but note that this
+      #   could break non-polyfilled progressive enhancement capability. In case
+      #   of more than 1 datalist, the first one gets picked. To be looked at
+      #   how combining id reference with nesting should behave." Under that
+      #   resolution the datalist in this markup belongs to the group, so the
+      #   track would show two ticks, at 0% and 100% of the way from its left
+      #   end. The issue stays open. A comment of 11 December 2026 proposes
+      #   that the group's list attribute wins over a datalist inside the
+      #   group, as a label's for attribute wins over the control inside the
+      #   label, and a comment of 10 December 2026 passes on a suggestion to
+      #   put option elements directly inside the group. Neither is resolved.
+      #   Explainer: it describes the list attribute only and does not mention a
+      #   datalist inside the group.
+      #   The tag: until 10 December 2026 no source stated a rule, and the tag
+      #   was @undefined-upstream. A resolution now states one, so that tag no
+      #   longer fits. The scenario still expects the prototype's result, which
+      #   gives @prototype-only. If the owner chooses the resolution, the last
+      #   step becomes the two ticks and the tag becomes @resolved. The README
+      #   asks the owner (decision 13), and docs/limits.md lists the difference.
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1550
+      #   Minutes: https://www.w3.org/2026/12/10-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1550#issuecomment-7597560447
+      #   Open UI, the list attribute winning: https://github.com/openui/open-ui/issues/1550#issuecomment-7635424415
+      #   Open UI, options without a datalist: https://github.com/openui/open-ui/issues/1550#issuecomment-7597821592
+      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L438
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#235
 
   Rule: A pointer press snaps to the nearest option that the rules allow the thumb
@@ -402,8 +428,11 @@ Feature: Datalist
       #   and a scale attribute stays out of the first version. Ticks therefore
       #   sit at 0%, 1%, 10% and 100% for the options in this scenario, and a
       #   press at 5% along the track is a value of 500, whose nearest option is
-      #   100.
+      #   100. Issue 1464 closed on 17 December 2026 with the comment "This has
+      #   been prototyped, so the outcome is resolved", and no later meeting
+      #   changed the rule.
       # Sources:
       #   Minutes: https://www.w3.org/2026/09/10-openui-minutes.html
       #   Open UI: https://github.com/openui/open-ui/issues/1464
+      #   Open UI, the closing comment: https://github.com/openui/open-ui/issues/1464#issuecomment-7806654966
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L497
