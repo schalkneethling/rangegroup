@@ -336,7 +336,7 @@ Feature: The constraint resolver
   Rule: An answer that a JavaScript number cannot hold
 
     @polyfill-only @unit:src/resolver.test.ts
-    Scenario: The resolver refuses an answer that has more digits than a JavaScript number holds
+    Scenario: The resolver refuses an answer that a JavaScript number cannot hold exactly
       The input's steps are 0.01, 0.08, 0.15 and so on. The step nearest to the
       value asked for is 1000000000000000.03, which has 18 digits.
 
@@ -348,9 +348,12 @@ Feature: The constraint resolver
       Then the resolver has no answer
 
       # Notes:
-      #   A JavaScript number holds about 15 to 17 digits. As a number,
-      #   1000000000000000.03 becomes 1000000000000000, which is not one of the
-      #   input's steps, so the resolver refuses the move. The upper end of the
+      #   A JavaScript number holds about 15 to 17 digits, so it cannot hold
+      #   every value exactly. As a number, 1000000000000000.03 becomes
+      #   1000000000000000, which is a different value and not one of the
+      #   input's steps, so the resolver refuses the move. The test is whether
+      #   the value survives the conversion to a number and back, not how many
+      #   digits it has: 100000000000000000000 has 21 digits and survives. The upper end of the
       #   input's range, 1999999999999999.98, has the same problem. Chromium's
       #   decimal type holds 18 digits, so a browser with the element built in
       #   can hold both values. The polyfill does not match that.

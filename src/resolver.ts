@@ -146,8 +146,8 @@ export function parseParticipant(attributes: ParticipantAttributes, group: Group
  * thumb at `index`, or `null` when there is none.
  *
  * The result is `null` in three cases: the rules allow the thumb no value at
- * all, an argument is not a usable number, or the nearest allowed value has
- * more digits than a JavaScript number holds.
+ * all, an argument is not a usable number, or a JavaScript number cannot hold
+ * the nearest allowed value exactly.
  *
  * A thumb whose value already breaks the rules gets its nearest allowed value,
  * which can lie on the opposite side from the request. A result equal to the
@@ -176,8 +176,8 @@ export function resolve(
  *
  * The range runs from the previous thumb plus the gap to the next thumb minus
  * the gap, inside the thumb's own range and the group's. The result is `null`
- * when no step of the thumb lies in that range, and when an end of the range
- * has more digits than a JavaScript number holds. When the values
+ * when no step of the thumb lies in that range, and when a JavaScript number
+ * cannot hold an end of the range exactly. When the values
  * already break the group's order, a thumb that is not a neighbour can cut a
  * stretch out of this range. `resolve()` accounts for that, and this function
  * does not. The thumb's current value may lie outside the range.

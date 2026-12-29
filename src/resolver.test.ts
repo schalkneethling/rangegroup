@@ -436,7 +436,13 @@ describe("resolve: values that already break the group's rules", () => {
   });
 });
 
-describe("an answer with more digits than a JavaScript number holds", () => {
+describe("an answer that a JavaScript number cannot hold exactly", () => {
+  test("a value with 21 digits that a number holds exactly is returned", () => {
+    const wideSteps = thumb(0, { max: 1e21, step: 1 });
+
+    expect(resolve(100000000000000000000, 0, [wideSteps], group(0, null))).toBe(1e20);
+  });
+
   // The steps are 0.01, 0.08, 0.15 and so on. The nearest step to the request is 1000000000000000.03.
   const wide = [thumb(0.01, { min: 0.01, max: 2e15, step: 0.07 })];
   // The same steps below zero: -0.01, -0.08, -0.15 and so on.
