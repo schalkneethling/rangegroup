@@ -1,4 +1,5 @@
 import { defineConfig } from "vite-plus";
+import { configDefaults } from "vite-plus/test/config";
 
 export default defineConfig({
   staged: {
@@ -16,6 +17,10 @@ export default defineConfig({
     format: ["esm"],
     platform: "browser",
     dts: true,
+  },
+  test: {
+    // A Stryker run that stops early leaves its sandbox behind, with a copy of every test in it.
+    exclude: [...configDefaults.exclude, ".stryker-tmp/**"],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],

@@ -678,11 +678,10 @@ Feature: Constraints between thumbs
       #   exactly 0.3 follows from counting whole steps from the step base
       #   (3.0000000000000004 steps rounds to 3 steps), so this example is
       #   derived from the code and no test checks it. JavaScript numbers are
-      #   binary floating point, so the polyfill counts whole steps from the
-      #   step base and rounds to the decimal places of the step or of the step
-      #   base, whichever has more. With min="0.05" and step="0.1" the values
-      #   are 0.05, 0.15 and 0.25, so rounding to the step's one decimal place
-      #   alone would move 0.15 off those values.
+      #   binary floating point, so the polyfill first turns every number into
+      #   a whole count of the smallest decimal unit in play, and counts steps
+      #   in those. With min="0.05" and step="0.1" the unit is 0.01: the step is
+      #   10 units, and the values 0.05, 0.15 and 0.25 are 5, 15 and 25 units.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#55
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver_test.cc#82
@@ -829,11 +828,10 @@ Feature: Constraints between thumbs
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1460
 
-    @undefined-upstream @untested
-    Scenario Outline: When the values are already out of order, a key never moves an input the opposite way to the key
+    @prototype-only @untested
+    Scenario Outline: When the values are already out of order, a key moves an input to its nearest allowed value, even against the key
       The first input, at 900, is only allowed 0 to 700. The second, at 750, is
-      only allowed 950 to 1000. A key moves an input to its nearest allowed
-      value only when that value lies on the side the key points to.
+      only allowed 950 to 1000.
 
       Given a rangegroup with min="0", max="1000" and stepbetween="50"
       And the rangegroup holds two range inputs with step="10" and the values 900 and 750, in that order
@@ -841,45 +839,40 @@ Feature: Constraints between thumbs
       And I press <key>
       Then the key asks for the value <requested>
       And the <input> input has the value <result>
-      And <events>
+      And one input event and one change event fire
 
       Examples:
-        | input  | key         | requested | result | events                              | Chromium's code gives |
-        | first  | Arrow Left  | 890       | 700    | one input and one change event fire | 700                   |
-        | first  | Arrow Right | 910       | 900    | no input or change event fires      | 700                   |
-        | first  | Home        | 0         | 0      | one input and one change event fire | 0                     |
-        | first  | End         | 1000      | 900    | no input or change event fires      | 700                   |
-        | first  | Page Up     | 1000      | 900    | no input or change event fires      | 700                   |
-        | first  | Page Down   | 800       | 700    | one input and one change event fire | 700                   |
-        | second | Arrow Left  | 740       | 750    | no input or change event fires      | 950                   |
-        | second | Arrow Right | 760       | 950    | one input and one change event fire | 950                   |
-        | second | Home        | 0         | 750    | no input or change event fires      | 950                   |
-        | second | End         | 1000      | 1000   | one input and one change event fire | 1000                  |
-        | second | Page Up     | 850       | 950    | one input and one change event fire | 950                   |
-        | second | Page Down   | 650       | 750    | no input or change event fires      | 950                   |
+        | input  | key         | requested | result |
+        | first  | Arrow Left  | 890       | 700    |
+        | first  | Arrow Right | 910       | 700    |
+        | first  | Home        | 0         | 0      |
+        | first  | End         | 1000      | 700    |
+        | first  | Page Up     | 1000      | 700    |
+        | first  | Page Down   | 800       | 700    |
+        | second | Arrow Left  | 740       | 950    |
+        | second | Arrow Right | 760       | 950    |
+        | second | Home        | 0         | 950    |
+        | second | End         | 1000      | 1000   |
+        | second | Page Up     | 850       | 950    |
+        | second | Page Down   | 650       | 950    |
 
       # Notes:
       #   The values here are 900 and 750 with a gap of 50, so the first thumb
       #   may move only between 0 and 700 and the second thumb only between 950
       #   and 1000. Both values lie outside their own range.
-      #   Plan's rule: the polyfill refuses a move whose nearest legal value
-      #   lies on the opposite side of the current value from the request. For
-      #   example, Arrow Left on the second thumb asks for 740, the nearest
-      #   legal value is 950, which is above 750, so the move is refused.
-      #   Chromium's code does something else. It clamps the thumb into its
-      #   range on the first successful request, in whichever direction the key
-      #   asked. The same Arrow Left moves the second thumb from 750 up to 950.
-      #   Six of the twelve keys give a different result, all of them keys that
-      #   ask for the opposite direction from where the range lies. The column
-      #   on the right records Chromium's result for comparison. No step uses
-      #   it.
-      #   The scenario follows the plan's rule, and the README lists the
-      #   disagreement for the owner to decide (decision 1). The plan states
-      #   only three of these twelve results, namely Arrow Left on both thumbs
-      #   and Arrow Right on the second. The rest follow from its rule. The plan
-      #   states the rule for key presses only. It does not say whether a
-      #   pointer drag or a call to setRangeValue follows it too, so this
-      #   scenario covers keys only and the README lists that omission.
+      #   Chromium moves the thumb into its range on the first request,
+      #   whichever way the key points. Arrow Right on the first thumb asks for
+      #   910 and the thumb moves down to 700. Arrow Left on the second thumb
+      #   asks for 740 and the thumb moves up to 950. These results follow from
+      #   reading the code, and no test in the prototype uses these values.
+      #   Nothing in the explainer, the issues or the minutes covers values
+      #   that are already out of order.
+      #   The plan had a rule of its own: refuse a move whose nearest legal
+      #   value lies on the opposite side of the current value from the
+      #   request. Six of these twelve keys differed. The owner decided on 27
+      #   December 2026 to follow Chromium, because the plan's rule was a third
+      #   direction that neither source has (decision 1 in the README). A
+      #   pointer drag and a call to setRangeValue follow the same rule.
       # Sources:
       #   Chromium, the range: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#580
       #   Chromium, the resolver: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#214
