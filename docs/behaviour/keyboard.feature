@@ -167,8 +167,10 @@ Feature: Keyboard
       # Notes:
       #   Chromium asks the input for its own minimum and lets the group pull
       #   the result back into the thumb's range, so Home lands on the group's
-      #   minimum. The polyfill gets the same result because it narrows the
-      #   input's min to the group's min.
+      #   minimum. The polyfill leaves the input's min="0" as the author wrote
+      #   it. The browser's own key handling takes the value to 0, and the
+      #   polyfill then gives the input the nearest value the group's rules
+      #   allow, which is 10.
       #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
       #   "Having a child going beyond the min/max scope of it's parent is an
       #   author error", and left what a browser does with such a thumb to issue
@@ -182,27 +184,33 @@ Feature: Keyboard
       #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-interaction-datalist.tentative.html#52
 
-    @undefined-upstream @untested
-    Scenario: Page Up moves by a tenth of the range that the polyfill wrote onto the input, not a tenth of the input's own range
-      The polyfill narrows the input's range from 0 to 100 down to 10 to 90. That
-      range is 80 wide, so the page step is 8 and Page Up from 30 gives 38.
+    @prototype-only @untested
+    Scenario: Page Up moves by a tenth of the input's own range, even when the rangegroup's range is narrower
+      The input's own range of 0 to 100 is 100 wide, so the page step is 10 and
+      Page Up from 30 gives 40.
 
       Given a rangegroup with min="10" and max="90"
       And the rangegroup holds one range input with min="0", max="100", step="1" and the value 30
       When I focus the input
       And I press Page Up
-      Then the input has the value 38
+      Then the input has the value 40
 
       # Notes:
-      #   The polyfill narrows an input's min and max where they reach outside
-      #   the group's range, and a native range input derives its page step from
-      #   its own range. Chromium leaves the input's own attributes alone, so
-      #   its page step comes from the input's full range. An input of 0 to 100
-      #   with step 1 in a group of 10 to 90 has a page step of 10 in Chromium
-      #   and 8 in the polyfill, so Page Up from 30 gives 40 in Chromium and 38
-      #   in the polyfill. The example is derived from the code and nothing in
-      #   the prototype tests it. docs/limits.md lists this difference, which
-      #   follows from how a polyfill works.
+      #   A native range input derives its page step from its own min and max.
+      #   Chromium leaves the input's own attributes alone, so in a group of 10
+      #   to 90 an input of 0 to 100 with step 1 keeps a page step of 10, and
+      #   Page Up from 30 gives 40. The polyfill does the same, because it
+      #   writes no min or max onto an input that has its own. The example is
+      #   derived from the code and nothing in the prototype tests it.
+      #   The plan's mechanism narrowed the input's range to 10 to 90, which
+      #   gave a page step of 8 and a result of 38, and docs/limits.md listed
+      #   that as a limit. The owner's decision 3 of 27 December 2026 removed
+      #   the narrowing, and the limit went with it.
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error", and left what a browser does with such a thumb to issue
+      #   1559, which is open. An input of 0 to 100 in a group of 10 to 90
+      #   is that error, so the result here is the prototype's and may change.
       #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
       #   "Having a child going beyond the min/max scope of it's parent is an
       #   author error", and left what a browser does with such a thumb to issue
@@ -262,8 +270,10 @@ Feature: Keyboard
       #   lets the browser handle keys and that the browser follows each input's
       #   own direction, so the polyfill as planned does not meet this scenario.
       #   The plan does not say how the polyfill would ignore a child's own
-      #   direction. The README lists this as a proposed departure for the owner
-      #   to decide, as decision 12.
+      #   direction. The owner decided on 27 December 2026 that the polyfill
+      #   overrides the key direction of such an input, because Open UI and
+      #   Chromium agree (decision 12 in the README). The issue that builds it
+      #   decides how.
       # Sources:
       #   Minutes: https://www.w3.org/2026/10/08-openui-minutes.html
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-writing-modes.tentative.html#83

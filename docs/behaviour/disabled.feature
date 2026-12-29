@@ -7,7 +7,7 @@ Feature: Disabled states
   reasons and the sources. The README in this folder explains the wording, the
   tags and how the sources rank.
 
-  Rule: A disabled rangegroup disables the range inputs in it
+  Rule: A disabled rangegroup disables the form controls in it
 
     @resolved @untested
     Scenario: The disabled attribute on the rangegroup makes every range input in it unusable
@@ -41,31 +41,40 @@ Feature: Disabled states
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_input_element.cc#709
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-authoring-api-form.tentative.html#204
 
-    @prototype-only @untested
-    Scenario: A disabled rangegroup disables its range inputs and no other control inside it
+    @explainer-only @untested
+    Scenario: A disabled rangegroup disables every form control inside it, not only its range inputs
       Given a rangegroup with the disabled attribute, min="0" and max="1000"
       And the rangegroup holds two range inputs with step="10" and the values 200 and 800
-      And the rangegroup holds a button
+      And the rangegroup holds a button and a select, outside any legend
       Then both range inputs are disabled
-      And the rangegroup does not disable the button
+      And the button is disabled
+      And the select is disabled
+      When a script removes the rangegroup's disabled attribute
+      Then the button is enabled
+      And the select is enabled
 
       # Notes:
       #   Since its commit e6d1c1ee of 7 December 2026, the explainer says the
-      #   group's disabled attribute disables every form control inside the
-      #   group, such as a button or a select, and that this reaches into a
-      #   nested group. Chromium's prototype reaches less. The one place where a
-      #   group makes an input disabled is
-      #   HTMLInputElement::IsDisabledFormControl, which asks the input's
-      #   nearest group about an input that is a range input. The change
-      #   contains no code for other controls. It also leaves alone the
-      #   browser's existing walk up the tree, which looks for a disabled
+      #   group's disabled attribute disables the form controls among its
+      #   descendants: range inputs, other input types, buttons, selects,
+      #   textareas and form-associated custom elements. This reaches into a
+      #   nested group, and a control inside the group's first legend is exempt,
+      #   as the scenario after the next one states.
+      #   Chromium's prototype reaches less. The one place where a group makes
+      #   an input disabled is HTMLInputElement::IsDisabledFormControl, which
+      #   asks the input's nearest group about an input that is a range input.
+      #   The change contains no code for other controls. It also leaves alone
+      #   the browser's existing walk up the tree, which looks for a disabled
       #   fieldset only, so a disabled outer group does not reach a nested
       #   group. This follows from the code, because no prototype test puts
-      #   another control or a nested group inside a disabled group. The plan
-      #   chose range inputs only for the first release, so this scenario
-      #   follows the prototype and the plan and departs from the explainer. The
-      #   README lists the difference for the owner to decide (decision 10), and
-      #   docs/limits.md lists the limit.
+      #   another control or a nested group inside a disabled group.
+      #   The plan chose range inputs only for the first release. The owner
+      #   decided on 27 December 2026 that the polyfill follows the explainer,
+      #   because Open UI comes first where it states a rule (decision 10 in the
+      #   README). The polyfill sets the native disabled attribute on each such
+      #   control while the group is disabled, remembers what the author wrote
+      #   and restores it, as it does for a range input. So control.disabled
+      #   reads true in the polyfill, which docs/limits.md lists.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L370
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_input_element.cc#709
