@@ -37,13 +37,29 @@ Feature: Constraints between thumbs
       #   between the group and the input do not matter, and an input of another
       #   type does not take part.
       #   Explainer: line 120 says the group wraps any number of range inputs
-      #   but does not define the tree rule. Open UI issue 1542 asks for it and
-      #   is open.
+      #   but does not define the tree rule, and line 185 leaves slots and
+      #   shadow trees to Open UI issue 1542.
+      #   Open UI: the meeting of 10 December 2026 resolved on that issue "if
+      #   you can automatically do it now then do flat tree. otherwise wait for
+      #   figuring out how to do this more generally", and left the issue open.
+      #   The flat tree is the tree a browser draws, in which a slot holds the
+      #   elements that the page assigned to it. The resolution names a
+      #   direction and a condition and does not state the rule a browser
+      #   applies, so it does not make this scenario @resolved. This markup has
+      #   no slot and no shadow root, so the flat tree and the document give the
+      #   same two thumbs in the same order.
       #   Polyfill's choice: follow the prototype, because the owner's rule
       #   gives the prototype's code priority over silence in the explainer.
+      #   The two trees differ for an input that a slot places inside a group,
+      #   and for an input in a shadow root below a group. The prototype and
+      #   the polyfill give neither a thumb, and the flat tree gives both one.
+      #   The README asks the owner which the polyfill should do (decision 14).
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L120
+      #   Explainer, slots and shadow trees: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L185
       #   Open UI: https://github.com/openui/open-ui/issues/1542
+      #   Minutes: https://www.w3.org/2026/12/10-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1542#issuecomment-7597897448
       #   Chromium, the filter: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#426
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#283
 
@@ -99,13 +115,26 @@ Feature: Constraints between thumbs
       #   This is a limit of the polyfill and not a rule of the proposal. A
       #   script cannot look inside a shadow root that the page keeps closed to
       #   it, so the polyfill enhances a group inside one only when the page
-      #   passes that root to it. Open UI issue 1542 asks a different question,
-      #   which is how inputs in slots and in descendant shadow trees take part
-      #   in the proposal, and it is open. Chromium's code takes the group's
-      #   descendants in the light tree only, so the prototype never reaches
-      #   into a shadow tree. docs/limits.md lists the limit.
+      #   passes that root to it. docs/limits.md lists the limit.
+      #   Open UI issue 1542 asks a different question, which is how inputs in
+      #   slots and in descendant shadow trees take part in the proposal. The
+      #   meeting of 10 December 2026 resolved on it "if you can automatically
+      #   do it now then do flat tree. otherwise wait for figuring out how to do
+      #   this more generally", and left the issue open. The flat tree is the
+      #   tree a browser draws, in which a slot holds the elements that the page
+      #   assigned to it. The resolution does not change this scenario, whose
+      #   group and inputs sit in one shadow root, with no slot between them.
+      #   Chromium's code takes the group's descendants in the document only, so
+      #   the prototype never follows a slot and never reaches into a shadow
+      #   root below the group. The polyfill plans the same. If a browser
+      #   adopts the flat tree, an input that a slot places inside a group gets
+      #   a thumb there and none in the polyfill, and the polyfill cannot read
+      #   an input in a closed shadow root below a group at all. The README
+      #   asks the owner what the polyfill should do (decision 14).
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1542
+      #   Minutes: https://www.w3.org/2026/12/10-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1542#issuecomment-7597897448
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#429
 
   Rule: How many thumbs a rangegroup has, and how they are numbered
@@ -213,8 +242,29 @@ Feature: Constraints between thumbs
       #   own min and max with the group's, and says the tightest constraint
       #   wins. A thumb with a narrower range than the group still sits on the
       #   group's track. The prototype intersects the two ranges the same way.
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error. This should be made clear to authors via DevTools, to be
+      #   determined how the "broken thumb" should behave in the range group
+      #   when that happens". The first and third rows of the table are that
+      #   error: an input max of 200 lies above the group's max of 100, and an
+      #   input min of 0 lies below the group's min of 10. The second and fourth
+      #   rows are not, because the input's range lies inside the group's.
+      #   The resolution says the markup is an error and does not say what a
+      #   browser does with it, so it does not make this scenario @resolved.
+      #   Open UI issue 1559 asks that question and is open. One of its options
+      #   is to widen the track to cover the input's range, which would replace
+      #   the explainer's clamp. Until Open UI decides, the explainer's rule
+      #   stands (line 696), and the first and third rows follow it.
+      #   The polyfill has no DevTools of its own. A console warning is the
+      #   nearest thing it can give an author, the plan does not call for one,
+      #   and the README asks the owner (decision 15).
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L691
+      #   Explainer, a range that exceeds the group's: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L696
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-constraints-dynamics.tentative.html#16
 
@@ -377,7 +427,18 @@ Feature: Constraints between thumbs
       #   author's value from the value attribute as the plan does for an input
       #   that nobody touched, or stop narrowing the input's max and hold the
       #   group's range in the resolver only.
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error", to be made clear to authors in DevTools, and left what
+      #   a browser does with such a thumb to issue 1559, which is open. An
+      #   input with max="2000" in a group with max="1000" is that error. So
+      #   the value that the polyfill changes here comes from markup that Open
+      #   UI now calls a mistake, and no source says yet what happens to it.
+      #   The tag stays @undefined-upstream for that reason.
       # Sources:
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#198
 
   Rule: A rangegroup with no min or max uses each input's own range
@@ -710,15 +771,31 @@ Feature: Constraints between thumbs
       And no input event or change event fires
 
       # Notes:
-      #   Open UI issue 1245 raised this case and is open without an answer. The
-      #   explainer covers a thumb whose range lies inside the group's and one
-      #   whose range reaches past it, but not one that lies entirely outside.
-      #   The prototype finds no legal value and refuses every request: a key
-      #   changes nothing and fires no event, a pointer move is ignored, and its
-      #   script method throws.
-      #   The polyfill follows the prototype. The README lists this case as
-      #   undefined upstream because Open UI has not decided it. The plan does
-      #   not say what the polyfill writes onto min and max for such an input.
+      #   Open UI issue 1245 raised this case. The meeting of 17 December 2026
+      #   resolved on it "Having a child going beyond the min/max scope of it's
+      #   parent is an author error. This should be made clear to authors via
+      #   DevTools, to be determined how the "broken thumb" should behave in the
+      #   range group when that happens", and the issue closed on 18 December
+      #   2026. So this markup is an author error, and what a browser does with
+      #   it is still open. Open UI issue 1559 asks that question and uses this
+      #   markup as its example. It lists four options: pin the thumb to the
+      #   nearest end of the group's track, widen the track to cover the
+      #   input's range without changing any attribute, draw the thumb at the
+      #   end of the track and disable it, or leave the thumb off the track so
+      #   that the error shows. None is resolved.
+      #   The explainer covers a thumb whose range lies inside the group's and
+      #   one whose range reaches past it, but not one that lies entirely
+      #   outside. The prototype finds no legal value and refuses every request:
+      #   a key changes nothing and fires no event, a pointer move is ignored,
+      #   and its script method throws.
+      #   The polyfill follows the prototype, so the tag stays @prototype-only.
+      #   The README lists this case as undefined upstream because Open UI has
+      #   decided that the markup is an error and has not decided what a browser
+      #   does with it. The polyfill has no DevTools of its own. A console
+      #   warning is the nearest thing it can give an author, the plan does not
+      #   call for one, and the README asks the owner (decision 15). The plan
+      #   also does not say what the polyfill writes onto min and max for such
+      #   an input.
       #   Writing a max of 100 onto an input with min="200" would make the
       #   browser move 250 to 200, which would change a value on its own, so
       #   this scenario asserts that the polyfill leaves the input's min, max
@@ -726,6 +803,9 @@ Feature: Constraints between thumbs
       #   for the owner (decision 8).
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1245
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
+      #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
 
   Rule: Values that already break the rangegroup's rules

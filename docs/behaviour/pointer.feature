@@ -102,7 +102,9 @@ Feature: Pointer
       # Notes:
       #   Nothing upstream defines which thumb a press picks when two thumbs sit
       #   on the same value, and Open UI issue 1184 discusses selecting
-      #   overlapping thumbs without a decision. For a press on the bare track,
+      #   overlapping thumbs without a decision. Open UI issue 1278, on what a
+      #   press on the track does, closed on 17 December 2026, and no comment on
+      #   it records a resolution. For a press on the bare track,
       #   which is a part of the track that no thumb covers, Chromium picks the
       #   first input in document order, and its test presses the track with
       #   both thumbs at 50. With a gap of 0 the first thumb cannot move up past
@@ -509,9 +511,17 @@ Feature: Pointer
       #   single thumb. With fewer than two enabled thumbs Shift with an arrow
       #   does nothing. The explainer says the right contract is still open on
       #   Open UI issue 1511, and Chromium's prototype has no code for it, so no
-      #   source settles it. The plan's interval module includes it as the
+      #   source settles it. The Open UI meeting of 17 December 2026 discussed
+      #   the issue and recorded no resolution. It weighed an extra tab stop
+      #   between the two thumbs against a modifier key such as Shift, and an
+      #   attribute against a new element for the interval, and it agreed only
+      #   that moving an interval is something an author opts into. The issue
+      #   stays on the agenda. The plan's interval module includes it as the
       #   explainer describes it. The numbers in the steps are an example of the
       #   explainer's rule, not a figure from any source.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L336
       #   Open UI: https://github.com/openui/open-ui/issues/1511
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Open UI, the discussion of 17 December 2026: https://github.com/openui/open-ui/issues/1511#issuecomment-7819069463
+      #   Open UI, its summary: https://github.com/openui/open-ui/issues/1511#issuecomment-7833759756
