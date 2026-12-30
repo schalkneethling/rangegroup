@@ -73,12 +73,17 @@ Feature: Disabled states
       #   because Open UI comes first where it states a rule (decision 10 in the
       #   README). The polyfill sets the native disabled attribute on each such
       #   control while the group is disabled, remembers what the author wrote
-      #   and restores it, as it does for a range input. So control.disabled
-      #   reads true in the polyfill, which docs/limits.md lists.
+      #   and restores it, as it does for a range input. So the disabled
+      #   property reads true in the polyfill on a button, an input, a select
+      #   and a textarea, which docs/limits.md lists. A form-associated custom
+      #   element gets the attribute too. It has a disabled property only when
+      #   its author defined one, so the reference states nothing about that
+      #   property.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L370
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_input_element.cc#709
       #   Chromium, the existing walk: https://chromium.googlesource.com/chromium/src/+/7c43f4a1794d8356db0b34c44511235a10fb7b8e/third_party/blink/renderer/core/html/forms/listed_element.cc#750
+      #   HTML Standard, when a form control is disabled: https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#enabling-and-disabling-form-controls:-the-disabled-attribute
 
     @explainer-only @untested
     Scenario: An input that was disabled on its own is still disabled after the rangegroup is disabled and enabled again
