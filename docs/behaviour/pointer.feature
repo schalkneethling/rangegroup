@@ -87,38 +87,44 @@ Feature: Pointer
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#805
       #   Chromium, the press applied at once: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1216
 
-    @undefined-upstream @untested
-    Scenario: When two thumbs share a value, a press on the track beside them moves the thumb that can move towards the pointer
-      Both inputs are at 0. The first input may not rise above the second, so
-      only the second input can move towards a press that asks for 300.
+    @prototype-only @untested
+    Scenario: When two thumbs share a value, a press on the track beside them goes to the first thumb, and moves nothing when the first thumb cannot move that way
+      Both inputs are at 0, so both thumbs are equally near the press, which
+      asks for 300. It goes to the first thumb, and the first input may not rise
+      above the second.
 
       Given a rangegroup with min="0", max="1000" and stepbetween="0"
       And the rangegroup holds two range inputs with step="10" and the values 0 and 0
+      And I listen for input events and change events on both inputs
       When I press the track 30% of the way from its left end, where no thumb is drawn
       And I release the pointer
-      Then the second input has the value 300
-      And the first input still has the value 0
+      Then the first input still has the value 0
+      And the second input still has the value 0
+      And none of my listeners has run
 
       # Notes:
-      #   Nothing upstream defines which thumb a press picks when two thumbs sit
-      #   on the same value, and Open UI issue 1184 discusses selecting
-      #   overlapping thumbs without a decision. Open UI issue 1278, on what a
-      #   press on the track does, closed on 17 December 2026, and no comment on
-      #   it records a resolution. For a press on the bare track,
-      #   which is a part of the track that no thumb covers, Chromium picks the
-      #   first input in document order, and its test presses the track with
-      #   both thumbs at 50. With a gap of 0 the first thumb cannot move up past
-      #   the second, so a press on the bare track above the shared value moves
-      #   nothing, and the pair stays where it is. The plan's departure is to
-      #   pick the thumb that can move towards the pointer. The plan words the
-      #   problem as "both thumbs at the group minimum", but the same state
-      #   arises at any shared value when the bare track is pressed above it.
+      #   For a press on the bare track, which is a part of the track that no
+      #   thumb covers, Chromium picks the nearest thumb and gives a tie to the
+      #   first input in document order. Its test presses the track with both
+      #   thumbs at 50. With a gap of 0 the first thumb cannot move up past the
+      #   second, so a press on the bare track above the shared value moves
+      #   nothing, at any shared value. A person separates such a pair in three
+      #   ways: a press on the thumbs themselves and a drag up, which moves the
+      #   second thumb as the next scenario states, a press on the track below
+      #   the pair, which moves the first thumb down, or the keyboard.
+      #   Open UI has not settled this. Issue 1184 discusses selecting
+      #   overlapping thumbs without a decision, and the explainer says that the
+      #   current lean is to allow overlap and that selecting overlapping thumbs
+      #   needs further work. Issue 1278, on what a press on the track does,
+      #   closed on 17 December 2026, and no comment on it records a resolution.
+      #   The plan's departure was to pick the thumb that can move towards the
+      #   pointer, so that this press moved the second thumb to 300. The owner's
+      #   rule of 27 December 2026 is to follow Chromium where Open UI states no
+      #   rule, unless there is proof that another rule is better. Nothing shows
+      #   that Chromium's rule leaves a pair stuck, so the departure is dropped
+      #   (decision 7 in the README).
       #   A press that lands on the stacked thumbs themselves is a different
-      #   case. The thumbs have the same stacking level and a hit area of 36
-      #   pixels, so Chromium's hit test gives the press to the thumb that is
-      #   later in the document, and a drag from there moves the later thumb.
-      #   That follows from the code and the styles, and no test covers it. The
-      #   next scenarios state the polyfill's rule for it.
+      #   case, which the next scenario states.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#848
       #   Chromium, its test, which presses the track and skips hit testing: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#1689
@@ -126,13 +132,14 @@ Feature: Pointer
       #   Open UI: https://github.com/openui/open-ui/issues/1184
       #   Open UI: https://github.com/openui/open-ui/issues/1278
 
-    @undefined-upstream @untested
-    Scenario Outline: A press on two thumbs that share a value, followed by a drag, moves the thumb that can move the way the drag goes
-      Both thumbs sit 40% of the way along the track. The first input can only
-      move down, and the second input can only move up.
+    @prototype-only @untested
+    Scenario Outline: A press on two thumbs that share a value goes to the thumb that is drawn on top, and only that thumb follows the drag
+      Both thumbs sit 40% of the way along the track, and the second thumb is
+      drawn on top. The second input can move up and may not go below the first.
 
       Given a rangegroup with min="0", max="1000" and stepbetween="0"
       And the rangegroup holds two range inputs with step="10" and the values 400 and 400
+      And neither input has focus
       When I press the two thumbs where they sit on top of each other
       And I drag to <drag target> of the way from the track's left end
       Then the first input has the value <first>
@@ -141,25 +148,40 @@ Feature: Pointer
       Examples:
         | drag target | first | second |
         | 60%         | 400   | 600    |
-        | 20%         | 200   | 400    |
+        | 20%         | 400   | 400    |
 
       # Notes:
-      #   The plan says a press picks the pressed thumb, and the thumb that can
-      #   move towards the pointer when thumbs share a value. When a press lands
-      #   on stacked thumbs, the pointer is exactly on their shared value, so
-      #   the press alone moves nothing. The polyfill's rule is then that the
-      #   thumb that moves is the one that can move in the direction of the
-      #   pointer's first movement away from the shared value, and that no thumb
-      #   moves when neither can. With a gap of 0 exactly one thumb can move in
-      #   each direction: the first thumb can only move down and the second
-      #   thumb can only move up. The plan does not state this rule and the
-      #   README lists it for the owner (decision 7). The numbers are derived
-      #   from the plan's rule.
+      #   Chromium's thumbs have the same stacking level and a hit area of 36
+      #   pixels, so its hit test gives the press to the thumb that is later in
+      #   the document, and a drag from there moves that thumb only. With a gap
+      #   of 0 the second thumb can move up and cannot go below the first, so a
+      #   drag down moves nothing. That follows from the code and the styles,
+      #   and no test covers it, because Chromium's test presses the track and
+      #   skips hit testing. To move the first thumb down, a person presses the
+      #   track below the pair or uses the keyboard.
+      #   The polyfill draws the focused thumb on top of a thumb it overlaps, as
+      #   keyboard.feature says, so that the focus outline stays visible. When
+      #   the first input has focus, its thumb is on top and gets the press.
+      #   This scenario starts with neither input focused, so the second thumb
+      #   is on top, as in Chromium.
+      #   The reference proposed a rule of its own before: the thumb that moves
+      #   is the one that can move the way the drag goes, which moved the first
+      #   thumb to 200 in the second row. The owner's rule of 27 December 2026
+      #   is to follow Chromium where Open UI states no rule, unless there is
+      #   proof that another rule is better, so that rule is dropped (decision 7
+      #   in the README). The explainer names telling overlapping thumbs apart
+      #   by the direction of the drag as an area for further work, so this
+      #   scenario is one to re-check when Open UI issue 1184 moves.
+      # Sources:
+      #   Chromium, the thumbs' stacking level: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1287
+      #   Chromium, its test, which presses the track and skips hit testing: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#1689
+      #   Explainer, the open question: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L954
+      #   Open UI: https://github.com/openui/open-ui/issues/1184
 
-    @undefined-upstream @untested
+    @prototype-only @untested
     Scenario: When two thumbs share the rangegroup's max, a press below them moves the first thumb down
-      Both inputs are at 1000. The second input may not go below the first, so
-      only the first input can move towards a press that asks for 700.
+      Both inputs are at 1000, so both thumbs are equally near the press, which
+      asks for 700. It goes to the first thumb, which can move down.
 
       Given a rangegroup with min="0", max="1000" and stepbetween="0"
       And the rangegroup holds two range inputs with step="10" and the values 1000 and 1000
@@ -169,18 +191,18 @@ Feature: Pointer
       And the second input still has the value 1000
 
       # Notes:
-      #   With both thumbs at 1000 Chromium also moves the first thumb, because
-      #   the first thumb can move down, so for a press below the shared value
-      #   the plan's rule and Chromium agree. The plan lists this example next
-      #   to the one with both thumbs at 0, and only that one shows a
-      #   difference.
+      #   Chromium gives a tie between two thumbs to the first input in document
+      #   order, and the first thumb can move down. The plan's earlier rule, to
+      #   pick the thumb that can move towards the pointer, gave the same result
+      #   here.
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#848
 
-    @undefined-upstream @untested
+    @prototype-only @untested
     Scenario: A press and release on two thumbs that share a value, without a drag, moves neither thumb
       Given a rangegroup with min="0", max="1000" and stepbetween="0"
       And the rangegroup holds two range inputs with step="10" and the values 400 and 400
+      And neither input has focus
       When I press the two thumbs where they sit on top of each other, 40% of the way from the track's left end
       And I release the pointer without moving it
       Then the first input still has the value 400
@@ -188,10 +210,12 @@ Feature: Pointer
       And no input event or change event fires
 
       # Notes:
-      #   Neither thumb can move towards a pointer that is already at their
-      #   value, so the polyfill moves neither. The pointer is on the stacked
-      #   thumbs, so this is a press on the thumbs and not on the bare track.
-      #   This follows from the plan's rule and the plan does not state it.
+      #   The press goes to the second thumb, which is drawn on top, and asks
+      #   for the value under the pointer, which is the 400 that the input
+      #   already has. So nothing changes and no event fires. This follows from
+      #   Chromium's code and no test covers it.
+      # Sources:
+      #   Chromium, the thumbs' stacking level: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1287
 
   Rule: Which presses and pointers start a drag
 
@@ -468,8 +492,9 @@ Feature: Pointer
       #   thumbs exists, its press falls back to moving the nearest enabled
       #   thumb. That follows from the code and no test covers it. Interval
       #   dragging belongs to a later issue, so the scenario is written to the
-      #   explainer, and the README lists the disagreement for the owner
-      #   (decision 6).
+      #   explainer. The owner decided on 27 December 2026 that the polyfill
+      #   follows the explainer here, because Open UI comes first where it
+      #   states a rule (decision 6 in the README).
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L723
       #   Chromium, the interval search: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#884

@@ -189,40 +189,46 @@ Feature: Naming and semantics
 
   Rule: A thumb reports the range it can move in
 
-    @explainer-only @untested
-    Scenario: Each input reports the overlap of its own range and the rangegroup's range to assistive technology
-      Neither input has a min or max of its own, so both report the rangegroup's
-      range of 0 to 100. The neighbouring input and stepbetween do not narrow
-      what an input reports.
+    @prototype-only @untested
+    Scenario: Each input reports the range its thumb can move in right now to assistive technology
+      The first input may go no higher than 75 - 10 = 65, and the second input
+      may go no lower than 25 + 10 = 35.
 
       Given a rangegroup with min="0", max="100" and stepbetween="10"
       And the rangegroup holds two range inputs with step="5" and the values 25 and 75
-      Then the first input reports a minimum of 0 and a maximum of 100 to assistive technology
-      And the second input reports a minimum of 0 and a maximum of 100 to assistive technology
+      Then the first input reports a minimum of 0 and a maximum of 65 to assistive technology
+      And the second input reports a minimum of 35 and a maximum of 100 to assistive technology
 
       # Notes:
-      #   The explainer says each thumb announces its own effective minimum and
+      #   Chromium reports the range the thumb can move in right now, which
+      #   includes the neighbours and the gap: 0 to 65 and 35 to 100 for this
+      #   markup. It falls back to the input's own min and max when the value
+      #   lies outside the interval that it works out, so a group whose values
+      #   break the gap reports each input's own range.
+      #   The explainer says each thumb announces its effective minimum and
       #   maximum, which is the overlap of the input's min and max with the
-      #   group's bounds, and that the neighbours and the gap may then narrow
-      #   the movement further. The polyfill writes that effective range onto
-      #   the input as min and max, so every screen reader reads it from the
-      #   native slider. Chromium reports something narrower, the range the
-      #   thumb can move in right now, which includes the neighbours and the
-      #   gap. A group of 0 to 100 with a gap of 10 and inputs at 25 and 75 on
-      #   step 5 reports 0 to 65 and 35 to 100 in Chromium, and 0 to 100 for
-      #   both in the polyfill. Chromium falls back to the input's own min and
-      #   max when its value lies outside the interval that it works out, so a
-      #   group with values that break the gap reports the input's own range.
-      #   The polyfill chooses the explainer's wording because it can keep the
-      #   written range fixed, where a report of the current range would need a
-      #   rewrite of the attributes on every move. The README lists the
-      #   difference for the owner (decision 4), and Open UI has not decided
-      #   between the two.
+      #   group's. It lists as an open question whether the neighbours and the
+      #   gap should narrow what a thumb reports, so it does not settle this,
+      #   and the prototype's answer gives the tag @prototype-only.
+      #   The owner leans towards Chromium's answer, on the grounds that its
+      #   engineers know best what is practical here (decision 4 in the README,
+      #   27 December 2026). It is a lean and not a firm decision, because the
+      #   polyfill cannot do this the way a browser does. A browser reports a
+      #   computed range and leaves the attributes alone. A script has two ways.
+      #   It can rewrite min and max on every move, which changes what the page
+      #   reads and what the browser clamps. Or it can set aria-valuemin and
+      #   aria-valuemax, and nobody has yet tested whether screen readers use
+      #   those on a native range input. The spike in issue 5 of this project
+      #   tests it. If neither way works, each input reports the min and max it
+      #   has, which is the group's range for an input that leaves them out and
+      #   the input's own range otherwise, and docs/limits.md says so.
       # Sources:
-      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L340
       #   Chromium, the report of the current range: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/modules/accessibility/ax_node_object.cc#4849
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/modules/accessibility/ax_object_test.cc#509
       #   Chromium, the fallback and its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/modules/accessibility/ax_object_test.cc#540
+      #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L340
+      #   Explainer, the open question: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L959
+      #   This project's issue 5: https://github.com/schalkneethling/rangegroup/issues/5
 
   Rule: Each thumb stays a native slider
 

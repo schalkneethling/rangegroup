@@ -89,30 +89,28 @@ Feature: Script writes
       #   scenario follows from the same path through Chromium's existing code
       #   for a range input and not from a test.
 
-    @undefined-upstream @untested
-    Scenario: A value that a script assigns above the rangegroup's max is lowered to that max by the browser, even when the input's own max is higher
-      The polyfill has written max="1000" onto the input in place of the
-      author's max="2000", so the browser lowers 1500 to 1000.
-
+    @prototype-only @untested
+    Scenario: A value that a script assigns above the rangegroup's max stays as written when the input's own max allows it
       Given a rangegroup with min="0" and max="1000"
       And the rangegroup holds one range input with max="2000", step="10" and the value 500
+      And I listen for input events and change events on the input
       When a script sets the input's value property to "1500"
-      Then the input has the value 1000
+      Then the input has the value 1500
+      And none of my listeners has run
 
       # Notes:
-      #   The polyfill writes each thumb's effective range, which is the overlap
-      #   of the input's own range and the group's, onto the input as min and
-      #   max. So a native write beyond the group's range is cut to it by the
-      #   browser, even when the author gave the input a wider range of its own.
       #   Chromium leaves the input's own attributes alone, so a write keeps a
-      #   value that lies inside the input's own wider range and outside the
-      #   group's, and the input in this example reads 1500 there. The plan's
-      #   rule says a write stays as written, and the two pieces do not fit
-      #   together without this difference. The Chromium side of the example is
-      #   derived from the code and no test covers it. The scenario about
-      #   enhancing an input with a wider range in constraints.feature raises
-      #   the same question for a value that is already on the page, and the
-      #   README lists both for the owner to decide (decision 3).
+      #   value that lies inside the input's own range and outside the group's.
+      #   That follows from the code and no test covers it. The polyfill does
+      #   the same, because it writes no min or max onto an input that has its
+      #   own.
+      #   The plan's mechanism wrote the group's max onto the input, so the
+      #   browser cut the write to 1000, which did not fit the plan's rule that
+      #   a write stays as written. The owner decided on 27 December 2026 to
+      #   follow Chromium (decision 3 in the README). The scenario about an
+      #   input that keeps a value above the rangegroup's max, in
+      #   constraints.feature, states the same for a value that is already on
+      #   the page, and says what the next key does.
       #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
       #   "Having a child going beyond the min/max scope of it's parent is an
       #   author error", and left what a browser does with such a thumb to issue

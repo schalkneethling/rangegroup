@@ -254,8 +254,8 @@ Feature: Events
       #   their values, and no change event follows, not even when the input
       #   later loses focus. The plan's table says "a cancelled drag fires
       #   nothing". Read literally that would also remove the input events of
-      #   the moves already made. This scenario follows Chromium, and the README
-      #   asks the owner to confirm (decision 5).
+      #   the moves already made. This scenario follows Chromium, and the owner
+      #   confirmed that on 27 December 2026 (decision 5 in the README).
       # Sources:
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1257
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#1954

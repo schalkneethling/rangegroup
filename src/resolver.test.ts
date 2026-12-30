@@ -471,6 +471,15 @@ describe("an answer that a JavaScript number cannot hold exactly", () => {
   test("a negative answer with too many digits is refused as well", () => {
     expect(resolve(-1e15, 0, below, group(-2e15, 0))).toBeNull();
   });
+
+  // The second thumb may go no lower than 1000000000000000 + 0.03, and it has no steps to round to.
+  test("an input without steps is refused too, when the gap puts its limit between two numbers", () => {
+    const noSteps = { max: 2e15, step: null };
+    const pair = [thumb(1e15, noSteps), thumb(1.5e15, noSteps)];
+
+    expect(resolve(1e15, 1, pair, group(0, 2e15, 0.03))).toBeNull();
+    expect(resolve(1.2e15, 1, pair, group(0, 2e15, 0.03))).toBe(1.2e15);
+  });
 });
 
 describe("resolve: input it cannot work with", () => {

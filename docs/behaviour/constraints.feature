@@ -48,12 +48,15 @@ Feature: Constraints between thumbs
       #   applies, so it does not make this scenario @resolved. This markup has
       #   no slot and no shadow root, so the flat tree and the document give the
       #   same two thumbs in the same order.
-      #   Polyfill's choice: follow the prototype, because the owner's rule
-      #   gives the prototype's code priority over silence in the explainer.
+      #   Polyfill's choice: follow the prototype, because Open UI states no
+      #   rule here, and the owner's rule is then to follow Chromium.
       #   The two trees differ for an input that a slot places inside a group,
       #   and for an input in a shadow root below a group. The prototype and
       #   the polyfill give neither a thumb, and the flat tree gives both one.
-      #   The README asks the owner which the polyfill should do (decision 14).
+      #   The owner decided on 27 December 2026 that the polyfill stays with
+      #   the group's descendants in the document until Open UI or a browser
+      #   adopts the flat tree (decision 14 in the README). The resolution
+      #   itself says to wait where a browser cannot do it automatically.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L120
       #   Explainer, slots and shadow trees: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L185
@@ -129,8 +132,10 @@ Feature: Constraints between thumbs
       #   root below the group. The polyfill plans the same. If a browser
       #   adopts the flat tree, an input that a slot places inside a group gets
       #   a thumb there and none in the polyfill, and the polyfill cannot read
-      #   an input in a closed shadow root below a group at all. The README
-      #   asks the owner what the polyfill should do (decision 14).
+      #   an input in a closed shadow root below a group at all. The owner
+      #   decided on 27 December 2026 that the polyfill stays with the group's
+      #   descendants in the document until Open UI or a browser adopts the
+      #   flat tree (decision 14 in the README).
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1542
       #   Minutes: https://www.w3.org/2026/12/10-openui-minutes.html
@@ -256,9 +261,9 @@ Feature: Constraints between thumbs
       #   is to widen the track to cover the input's range, which would replace
       #   the explainer's clamp. Until Open UI decides, the explainer's rule
       #   stands (line 696), and the first and third rows follow it.
-      #   The polyfill has no DevTools of its own. A console warning is the
-      #   nearest thing it can give an author, the plan does not call for one,
-      #   and the README asks the owner (decision 15).
+      #   The polyfill has no DevTools of its own, so it logs a console warning
+      #   for the inputs of the first and third rows, as the next scenario
+      #   states (decision 15 in the README).
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L691
       #   Explainer, a range that exceeds the group's: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L696
@@ -267,6 +272,39 @@ Feature: Constraints between thumbs
       #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-constraints-dynamics.tentative.html#16
+
+    @resolved @untested
+    Scenario: The polyfill logs one console warning for each input whose min or max lies beyond the rangegroup's
+      The first input's max of 200 lies above the rangegroup's max of 100. The
+      second input's range of 20 to 80 lies inside the rangegroup's range.
+
+      Given a rangegroup with min="0" and max="100"
+      And the rangegroup holds a first range input with min="0", max="200" and the value 50
+      And the rangegroup holds a second range input with min="20", max="80" and the value 60
+      When the polyfill enhances the rangegroup
+      Then the browser's console shows one warning, and it names the first input
+      And the first input still has min="0", max="200" and the value 50
+
+      # Notes:
+      #   Open UI: the meeting of 17 December 2026 resolved on issue 1245
+      #   "Having a child going beyond the min/max scope of it's parent is an
+      #   author error. This should be made clear to authors via DevTools". The
+      #   console is the part of a browser's developer tools that a script can
+      #   write to, so the polyfill logs a warning there. The resolution states
+      #   that authors are told, which gives the tag @resolved. It does not say
+      #   how a browser words the message or how often it shows it, so one
+      #   warning for each such input, when the polyfill enhances the group, is
+      #   the polyfill's choice.
+      #   The owner decided on 27 December 2026 that the polyfill warns whenever
+      #   an input's min or max goes beyond the group's, and not only when the
+      #   two ranges do not overlap, because the resolution calls every such
+      #   range an error (decision 15 in the README). An input that leaves out
+      #   min or max takes the group's value and draws no warning. The warning
+      #   changes nothing on the page: the input keeps its attributes and its
+      #   value.
+      # Sources:
+      #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
 
     @explainer-only @untested
     Scenario: An input with no min or max of its own uses the rangegroup's min and max
@@ -293,39 +331,44 @@ Feature: Constraints between thumbs
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#1751
 
     @polyfill-only @untested
-    Scenario: The polyfill writes onto each input the overlap of the input's range and the rangegroup's range, and the function that install() returned takes it back
+    Scenario: The polyfill writes the rangegroup's min and max onto an input that leaves them out and never changes an input's own, and the function that install() returned takes them back
       Once the polyfill has taken its attributes back, the first input has the
       browser's default range of 0 to 100 again, so the browser lowers its value
       from 750 to 100.
 
       Given a rangegroup with min="0" and max="1000"
       And the rangegroup holds a first range input with step="10", value="750" and no min or max
-      And the rangegroup holds a second range input with step="10", max="500" and value="400"
-      And the rangegroup holds a third range input with step="10", max="2000" and value="800"
+      And the rangegroup holds a second range input with step="10", max="500", value="400" and no min
+      And the rangegroup holds a third range input with step="10", max="2000", value="800" and no min
       When the polyfill enhances the rangegroup
       Then the first input has min="0", max="1000" and the value 750
-      And the second input has max="500" and the value 400
-      And the third input has max="1000" and the value 800
+      And the second input has min="0", max="500" and the value 400
+      And the third input has min="0", max="2000" and the value 800
       When the page calls the function that install() returned
       Then the first input has no min attribute and no max attribute again
       And the first input has the value 100
-      And the second input has max="500" and the value 400
-      And the third input has max="2000" and the value 800
+      And the second input has no min attribute, max="500" and the value 400
+      And the third input has no min attribute, max="2000" and the value 800
 
       # Notes:
       #   A browser without the element clamps value="750" to 100 before any
       #   script runs, because the input has the default range of 0 to 100. The
-      #   polyfill therefore writes the effective range onto each input, which
-      #   is the owner's decision "Write the effective range". It fills in a
-      #   missing min or max from the group and narrows an input's own min or
-      #   max only where that reaches outside the group's range. It remembers
-      #   what the author wrote and restores it on uninstall, which is a call to
-      #   the function that install() returned. It aligns a narrowed value to
-      #   the input's own steps so that the steps do not shift: an input with
-      #   min="3" and step="5" in a group with min="10" gets min="13", because
-      #   13 is the first value on the steps 3, 8, 13 that is at least 10. That
-      #   last example follows from the plan's rule and is not written in the
-      #   plan.
+      #   polyfill therefore fills in a min or max that an input leaves out
+      #   with the group's value, so that the browser gives the input the range
+      #   a rangegroup gives it. It never changes a min or max that the author
+      #   wrote, also where that reaches outside the group's range, as the
+      #   third input's max="2000" does. A request on such an input is held to
+      #   the group's range by the resolver, and the scenario about a value
+      #   above the rangegroup's max, further on, has the reason. The polyfill
+      #   remembers which attributes it wrote and removes them on uninstall,
+      #   which is a call to the function that install() returned.
+      #   The plan's mechanism was to write the effective range, which is the
+      #   overlap of the input's range and the group's, and so to narrow the
+      #   third input's max to 1000. The owner chose that on 28 November 2026.
+      #   On 27 December 2026 the owner decided to follow Chromium for a value
+      #   beyond the group's range (decision 3 in the README). Chromium leaves
+      #   an input's own attributes alone, so the polyfill no longer narrows
+      #   them.
       #   Where filling in the range un-clamps an input that nobody has touched,
       #   the polyfill restores its value from the value attribute.
 
@@ -360,15 +403,16 @@ Feature: Constraints between thumbs
       #   checks its events. The plan says the polyfill never changes a value on
       #   its own: not when it enhances a group, after a form reset or after the
       #   browser restores form values. It does not say what happens when the
-      #   group's min or max changes. The polyfill rewrites the input's min and
-      #   max to follow the group, which means the browser itself clamps the
-      #   value, so the outcome matches Chromium. This scenario follows Chromium
-      #   and the README records the owner's decision (decision 2): whether the
-      #   polyfill should also restore the author's value when the range widens
-      #   again, which Chromium does not do. The scenario covers an input with
-      #   no range of its own. An input with a wider range of its own behaves
-      #   differently, as the scenario about a value above the rangegroup's max,
-      #   two scenarios further on, describes.
+      #   group's min or max changes. The polyfill rewrites a min or max that it
+      #   filled in, so that it follows the group, which means the browser
+      #   itself clamps the value, so the outcome matches Chromium. It leaves a
+      #   min or max that the author wrote alone. This scenario follows
+      #   Chromium. The owner decided on 27 December 2026 that the polyfill does
+      #   not restore the author's value when the range widens again, because
+      #   Chromium does not (decision 2 in the README). The scenario covers an
+      #   input with no range of its own. An input with a wider range of its own
+      #   keeps its attributes and its value, as the scenario about a value
+      #   above the rangegroup's max, two scenarios further on, describes.
       #   The plan's example for issue 7 of this project, which installs the
       #   polyfill and tracks groups, is a group max that changes from 1000 to
       #   2000. It says only that an input without max follows it, and the next
@@ -396,50 +440,49 @@ Feature: Constraints between thumbs
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L693
 
-    @undefined-upstream @untested
-    Scenario: When the polyfill enhances a rangegroup, the browser lowers a value above the rangegroup's max, even when the input's own max allows it
-      The polyfill writes max="1000" onto the input, and the browser then lowers
-      the value from 1500 to 1000. Putting max="2000" back later does not bring
-      1500 back.
+    @prototype-only @untested
+    Scenario: An input keeps a value above the rangegroup's max when its own max allows it, and the next key brings the value inside the rangegroup's range
+      Arrow Left asks for 1490. The highest value the rangegroup allows is its
+      max of 1000, so the input moves to 1000.
 
       Given a rangegroup with min="0" and max="1000"
       And the rangegroup holds one range input with step="10", max="2000" and value="1500"
       When the polyfill enhances the rangegroup
-      Then the input has max="1000"
-      And the input has the value 1000
-      When the page calls the function that install() returned
-      Then the input has max="2000" again
-      And the input still has the value 1000
+      Then the input still has max="2000" and the value 1500
+      When I focus the input
+      And I press Arrow Left
+      Then the input has the value 1000
+      And one input event and one change event fire
 
       # Notes:
-      #   This is the open contradiction in the plan's choice to write the
-      #   effective range. Take a group of 0 to 1000 and an input with
-      #   max="2000" and value="1500". To narrow the input's max to 1000, the
-      #   polyfill writes max onto the input, and the browser then clamps the
-      #   value to 1000 at once. The polyfill therefore changes a value on its
-      #   own at enhancement, which the plan says it never does. Chromium keeps
-      #   1500 on load, when the group's bounds change and when a script writes
-      #   the value, because it leaves the input's own attributes alone and
-      #   takes the input's own range for the value. That follows from the code
-      #   and no test covers it.
-      #   This scenario states what the planned mechanism does. The README lists
-      #   the question for the owner (decision 3): keep the clamp, restore the
-      #   author's value from the value attribute as the plan does for an input
-      #   that nobody touched, or stop narrowing the input's max and hold the
-      #   group's range in the resolver only.
+      #   Chromium leaves the input's own attributes alone and takes the input's
+      #   own range for its value, so it keeps 1500 on load, when the group's
+      #   min or max changes and when a script writes the value. Only a request
+      #   is held to the group's range, because the resolver works on the
+      #   overlap of the two ranges. This follows from the code and no test
+      #   covers it.
+      #   The plan's mechanism wrote the group's max onto the input, and the
+      #   browser then lowered 1500 to 1000 when the polyfill enhanced the
+      #   group. That contradicted the plan's own rule that the polyfill never
+      #   changes a value on its own. The owner decided on 27 December 2026 to
+      #   follow Chromium (decision 3 in the README). So the polyfill writes no
+      #   min or max onto an input that has its own, and it holds the group's
+      #   range in the resolver only.
       #   Open UI: the meeting of 17 December 2026 resolved on issue 1245 that
       #   "Having a child going beyond the min/max scope of it's parent is an
       #   author error", to be made clear to authors in DevTools, and left what
       #   a browser does with such a thumb to issue 1559, which is open. An
-      #   input with max="2000" in a group with max="1000" is that error. So
-      #   the value that the polyfill changes here comes from markup that Open
-      #   UI now calls a mistake, and no source says yet what happens to it.
-      #   The tag stays @undefined-upstream for that reason.
+      #   input with max="2000" in a group with max="1000" is that error, and
+      #   no source says yet what happens to its value. The owner asked to
+      #   watch issue 1559, and this scenario changes if Open UI settles it
+      #   another way. The reference does not say where the thumb of a value
+      #   outside the group's range is drawn, because no source does.
       # Sources:
       #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html
       #   Recorded resolution: https://github.com/openui/open-ui/issues/1245#issuecomment-7818300592
       #   Open UI, the follow-up issue: https://github.com/openui/open-ui/issues/1559
-      #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#198
+      #   Chromium, the input's own range: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_input_type.cc#198
+      #   Chromium, the resolver: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/range_group_constraint_resolver.cc#247
 
   Rule: A rangegroup with no min or max uses each input's own range
 
@@ -790,16 +833,14 @@ Feature: Constraints between thumbs
       #   The polyfill follows the prototype, so the tag stays @prototype-only.
       #   The README lists this case as undefined upstream because Open UI has
       #   decided that the markup is an error and has not decided what a browser
-      #   does with it. The polyfill has no DevTools of its own. A console
-      #   warning is the nearest thing it can give an author, the plan does not
-      #   call for one, and the README asks the owner (decision 15). The plan
-      #   also does not say what the polyfill writes onto min and max for such
-      #   an input.
-      #   Writing a max of 100 onto an input with min="200" would make the
-      #   browser move 250 to 200, which would change a value on its own, so
-      #   this scenario asserts that the polyfill leaves the input's min, max
-      #   and value as the author wrote them, and the README lists the choice
-      #   for the owner (decision 8).
+      #   does with it. The polyfill logs a console warning for this input, as
+      #   the scenario about an input whose min or max lies beyond the
+      #   rangegroup's states (decision 15 in the README).
+      #   The polyfill never writes a min or max onto an input that has its
+      #   own, so the input's min, max and value stay as the author wrote them.
+      #   The owner confirmed that on 27 December 2026 (decision 8 in the
+      #   README): it is what Chromium does, and it stands until Open UI issue
+      #   1559 settles what a browser does with such a thumb.
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1245
       #   Minutes: https://www.w3.org/2026/12/17-openui-minutes.html

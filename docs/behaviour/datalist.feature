@@ -132,46 +132,67 @@ Feature: Datalist
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#1592
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/web_tests/wpt_internal/rangegroup/rangegroup-datalist-keyboard.tentative.html#53
 
-    @prototype-only @untested
-    Scenario: A datalist inside a rangegroup that has no list attribute draws no ticks
+    @resolved @untested
+    Scenario: A rangegroup that has no list attribute draws its ticks from the first datalist inside it
       Given a rangegroup with min="0" and max="100", and no list attribute
       And the rangegroup holds two range inputs with step="1" and the values 20 and 80
-      And the rangegroup holds a datalist whose options have the values 0 and 100
-      Then the track shows no ticks
+      And the rangegroup holds a first datalist whose options have the values 0 and 100
+      And the rangegroup holds a second datalist whose options have the values 25, 50 and 75
+      Then the track shows two ticks, at 0% and 100% of the way from its left end
 
       # Notes:
-      #   This scenario follows Chromium's prototype and disagrees with an Open
-      #   UI resolution, and the owner has not yet decided between them.
-      #   Chromium: the code reads only the datalist that the group's list
-      #   attribute names, so a datalist inside the group draws no ticks. The
-      #   polyfill plans the same.
       #   Open UI: the meeting of 10 December 2026 resolved on issue 1550
       #   "Nesting a datalist in a rangegroup makes sense, but note that this
       #   could break non-polyfilled progressive enhancement capability. In case
       #   of more than 1 datalist, the first one gets picked. To be looked at
-      #   how combining id reference with nesting should behave." Under that
-      #   resolution the datalist in this markup belongs to the group, so the
-      #   track would show two ticks, at 0% and 100% of the way from its left
-      #   end. The issue stays open. A comment of 11 December 2026 proposes
-      #   that the group's list attribute wins over a datalist inside the
-      #   group, as a label's for attribute wins over the control inside the
-      #   label, and a comment of 10 December 2026 passes on a suggestion to
-      #   put option elements directly inside the group. Neither is resolved.
-      #   Explainer: it describes the list attribute only and does not mention a
-      #   datalist inside the group.
-      #   The tag: until 10 December 2026 no source stated a rule, and the tag
-      #   was @undefined-upstream. A resolution now states one, so that tag no
-      #   longer fits. The scenario still expects the prototype's result, which
-      #   gives @prototype-only. If the owner chooses the resolution, the last
-      #   step becomes the two ticks and the tag becomes @resolved. The README
-      #   asks the owner (decision 13), and docs/limits.md lists the difference.
+      #   how combining id reference with nesting should behave." So the first
+      #   datalist inside the group belongs to the group. The resolution does
+      #   not say whether "nesting" means a child of the group or any element
+      #   inside it. A comment of 11 December 2026 on the issue proposes the
+      #   first datalist child in tree order, and that is not resolved. Both
+      #   datalists here are children of the group, so this scenario holds under
+      #   either reading, and the issue that builds the ticks settles which one
+      #   the polyfill reads until Open UI says. The issue stays open.
+      #   Chromium: the code reads only the datalist that the group's list
+      #   attribute names, so a datalist inside the group draws no ticks there.
+      #   Explainer: it describes the list attribute only and does not record
+      #   the resolution yet.
+      #   The owner decided on 27 December 2026 that the polyfill follows the
+      #   resolution, because Open UI comes first where it states a rule
+      #   (decision 13 in the README). Until then this scenario expected
+      #   Chromium's result, a track with no ticks. The datalist inside the
+      #   group also gives the options that a pointer press snaps to and that
+      #   the keyboard module's arrow keys move between, as a datalist that the
+      #   list attribute names does.
       # Sources:
       #   Open UI: https://github.com/openui/open-ui/issues/1550
       #   Minutes: https://www.w3.org/2026/12/10-openui-minutes.html
       #   Recorded resolution: https://github.com/openui/open-ui/issues/1550#issuecomment-7597560447
-      #   Open UI, the list attribute winning: https://github.com/openui/open-ui/issues/1550#issuecomment-7635424415
-      #   Open UI, options without a datalist: https://github.com/openui/open-ui/issues/1550#issuecomment-7597821592
+      #   Open UI, the first datalist child: https://github.com/openui/open-ui/issues/1550#issuecomment-7635424415
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L438
+      #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#235
+
+    @prototype-only @untested
+    Scenario: The rangegroup's list attribute wins over a datalist inside the rangegroup
+      Given a rangegroup with min="0", max="100" and list="stops"
+      And the rangegroup holds two range inputs with step="1" and the values 20 and 80
+      And the rangegroup holds a datalist with no id whose options have the values 25, 50 and 75
+      And a datalist with id="stops", outside the rangegroup, holds options with the values 0 and 100
+      Then the track shows two ticks, at 0% and 100% of the way from its left end
+
+      # Notes:
+      #   The Open UI resolution of 10 December 2026 on issue 1550 left this
+      #   case open: "To be looked at how combining id reference with nesting
+      #   should behave." Chromium reads only the datalist that the group's list
+      #   attribute names, so the named datalist wins there. A comment of 11
+      #   December 2026 on the issue proposes the same, as a label's for
+      #   attribute wins over the control inside the label, and it is not
+      #   resolved. The owner decided on 27 December 2026 that the polyfill
+      #   follows Chromium until Open UI resolves it (decision 13 in the
+      #   README).
+      # Sources:
+      #   Recorded resolution: https://github.com/openui/open-ui/issues/1550#issuecomment-7597560447
+      #   Open UI, the list attribute winning: https://github.com/openui/open-ui/issues/1550#issuecomment-7635424415
       #   Chromium: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element.cc#235
 
   Rule: A pointer press snaps to the nearest option that the rules allow the thumb
@@ -288,10 +309,10 @@ Feature: Datalist
       #   sets the value and fires an input event and then a change event on the
       #   input. Those events come from the polyfill, so event.isTrusted is
       #   false, which conflicts with the plan's statement that keyboard events
-      #   stay trusted. This is a proposed departure that awaits the owner's
-      #   decision, which the README lists as decision 11. The module's
-      #   alternative is to leave the browser's handling in place, which cannot
-      #   reach a datalist option.
+      #   stay trusted. The owner decided on 28 December 2026 to ship the module
+      #   with that limit (decision 11 in the README), and docs/limits.md lists
+      #   it. The alternative was to leave the browser's handling in place,
+      #   which cannot reach a datalist option.
       # Sources:
       #   Explainer: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L334
       #   Explainer, the open question: https://github.com/openui/open-ui/blob/e6d1c1ee03ce315b12d2fcd7153b3d1678d32272/site/src/pages/components/enhanced-range-input.explainer.mdx?plain=1#L967

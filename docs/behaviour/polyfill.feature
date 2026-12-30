@@ -92,21 +92,24 @@ Feature: What the polyfill does to a page
 
       # Notes:
       #   The polyfill writes only what the plan lists. It keeps a role and a
-      #   legend id that the author wrote, and it replaces an author's min or
-      #   max only where that value reaches outside the group's range. The plan
-      #   lists everything that the polyfill writes onto an author's elements.
+      #   legend id that the author wrote, and it never replaces a min or max
+      #   that the author wrote. The plan lists everything that the polyfill
+      #   writes onto an author's elements.
       #   On the group it writes a marker attribute, a role of group and an
       #   aria-labelledby that points at the first legend, and a state attribute
       #   when every thumb is disabled. It writes the role and the name only
       #   when the author set none. On the legend it writes an id only when the
       #   legend has none. On each input it writes min and max where the author
-      #   left them out or where they reach outside the group's range, two
-      #   attributes for styling, a start position for the thumb and the
-      #   disabled attribute while the group is disabled. Inside the group it
+      #   left them out, two attributes for styling, a start position for the
+      #   thumb and the disabled attribute while the group is disabled. It also
+      #   writes that disabled attribute on every other form control in the
+      #   group, as disabled.feature says. Inside the group it
       #   adds one track element as the last child, hidden from assistive
-      #   technology. The plan's list has no other item, and the names of the
-      #   marker and styling attributes are decided in the issues that build
-      #   them.
+      #   technology. The plan's list has one more item, a min or max that
+      #   reaches outside the group's range, which the owner's decision 3 of 27
+      #   December 2026 removed, as the scenario about what the polyfill writes
+      #   onto each input in constraints.feature says. The names of the marker
+      #   and styling attributes are decided in the issues that build them.
 
     @polyfill-only @untested
     Scenario: The function that install() returns removes everything the polyfill wrote
@@ -114,11 +117,11 @@ Feature: What the polyfill does to a page
       range of 0 to 100 again, so the browser lowers its value from 750 to 100.
 
       Given a rangegroup with min="0" and max="1000"
-      And the rangegroup holds a first range input with max="2000", step="10" and the value 1000
-      And the rangegroup holds a second range input with step="10" and the value 750
+      And the rangegroup holds a first range input with max="2000", step="10", the value 1000 and no min
+      And the rangegroup holds a second range input with step="10", the value 750 and no min or max
       And the polyfill has enhanced the rangegroup
       When the page calls the function that install() returned
-      Then the first input has max="2000" again
+      Then the first input has no min attribute again and still has max="2000"
       And the second input has no min attribute and no max attribute
       And the rangegroup has no attribute and no element that the polyfill wrote
       And the first input has the value 1000
@@ -127,15 +130,15 @@ Feature: What the polyfill does to a page
       # Notes:
       #   The plan says that the returned function removes all of it: the
       #   attributes, the track, the listeners and the wrapped setters. The
-      #   author's own attributes come back, which means an input's authored min
-      #   and max return. On uninstall the polyfill writes no value, so an input
-      #   keeps the value it holds at that moment, except that the browser cuts
-      #   a value to the range the restored attributes give. The polyfill's one
-      #   planned write of a value happens at enhancement, as the scenario about
-      #   the effective range in constraints.feature describes. An input with no
-      #   min or max of its own has the default range of 0 to 100, so the second
-      #   input reads 100 afterwards, as in the scenario about the effective
-      #   range in constraints.feature.
+      #   polyfill never changed a min or max that the author wrote, so only the
+      #   ones it filled in go. On uninstall the polyfill writes no value, so an
+      #   input keeps the value it holds at that moment, except that the browser
+      #   cuts a value to the range the remaining attributes give. The
+      #   polyfill's one planned write of a value happens at enhancement, as the
+      #   scenario about what the polyfill writes onto each input in
+      #   constraints.feature describes. An input with no min or max of its own
+      #   has the default range of 0 to 100, so the second input reads 100
+      #   afterwards, as in that scenario.
 
     @prototype-only @untested
     Scenario: An input moved out of its rangegroup gets its own range back, and the browser then lowers its value to fit
@@ -155,8 +158,8 @@ Feature: What the polyfill does to a page
       #   0 to 1000 and finds 100 afterwards, since the input then has the
       #   default range of 0 to 100. The plan does not say when the polyfill
       #   takes back the range it wrote onto a single input. This scenario
-      #   states the result Chromium gives, and the README asks the owner
-      #   whether the polyfill should instead restore the value the author wrote
-      #   (decision 9).
+      #   states the result Chromium gives. The owner decided on 27 December
+      #   2026 that the polyfill follows it and does not restore the value the
+      #   author wrote (decision 9 in the README).
       # Sources:
       #   Chromium, its test: https://chromium-review.googlesource.com/c/chromium/src/+/8620854/2/third_party/blink/renderer/core/html/forms/html_range_group_element_test.cc#1762
