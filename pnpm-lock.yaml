@@ -222,8 +222,8 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
       html-validate:
-        specifier: ^11.23.0
-        version: 11.23.0(vitest@5.1.2)
+        specifier: ^11.30.0
+        version: 11.30.0(vitest@5.1.2)
       knip:
         specifier: ^6.49.0
         version: 6.49.0
@@ -548,8 +548,8 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@html-validate/stylish@6.1.0':
-    resolution: {integrity: sha512-ceNvF6/5hgvw/OrxXtdl2KurRVLN/Q/OkD/qminRRY/IIERmVaqJOpDF1nhRZMrOG/vyKKW0+Nxw6lSoHUP4Ow==}
+  '@html-validate/stylish@6.2.0':
+    resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
     engines: {node: ^22.16.0 || >= 24.0.0}
 
   '@inquirer/ansi@2.1.1':
@@ -1962,8 +1962,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  html-validate@11.23.0:
-    resolution: {integrity: sha512-IBJ+UeBhwpmOuxtOGyp69XwmnkX6J1XSA3r+UMHTiN2ZnYvFPURdLC9csPNVWWzctnnbbXlWxeh6TbkJFp22Qw==}
+  html-validate@11.30.0:
+    resolution: {integrity: sha512-tlzzEV32nrWk5r6jPgVLKi2+1U+PRzxicQi8SDf3JvIh5I5kZ7UgxlV3oCvTLhj7QcMPyp1pBfTfdOkAkbcopQ==}
     engines: {node: ^22.22.0 || >= 24.8.0}
     hasBin: true
     peerDependencies:
@@ -2069,10 +2069,6 @@ packages:
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
-    engines: {node: '>=6'}
-
-  kleur@4.1.5:
-    resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
   knip@6.49.0:
@@ -3099,7 +3095,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@html-validate/stylish@6.1.0': {}
+  '@html-validate/stylish@6.2.0': {}
 
   '@inquirer/ansi@2.1.1': {}
 
@@ -4142,12 +4138,11 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  html-validate@11.23.0(vitest@5.1.2):
+  html-validate@11.30.0(vitest@5.1.2):
     dependencies:
-      '@html-validate/stylish': 6.1.0
+      '@html-validate/stylish': 6.2.0
       '@sidvind/better-ajv-errors': 7.0.0(ajv@8.20.0)
       ajv: 8.20.0
-      kleur: 4.1.5
       prompts: 2.4.2
       semver: 7.8.6
     optionalDependencies:
@@ -4217,8 +4212,6 @@ snapshots:
       graceful-fs: 4.2.12
 
   kleur@3.0.3: {}
-
-  kleur@4.1.5: {}
 
   knip@6.49.0:
     dependencies:
